@@ -4,7 +4,9 @@ import SwiftData
 /// The sink & faucet sheet got here with no sink picked, so the tech records it on site: who supplies
 /// it, which sink, and the faucet if known. "Not picked yet" is an honest answer: the visit can finish
 /// and the job just can't go to fabrication. Same evidence as checking a quoted sink. It goes to the
-/// job's sheet, or to a change order if it adds something we sell.
+/// job's sheet, or to a change order if it adds something we sell. A listed sink keeps the list's size
+/// and a measurement that differs is flagged for the office; a sink with no box and no known model is
+/// measured, and that measurement is its size (Matt, Nov 6).
 struct RecordSinkView: View {
     let cutout: CachedCutout
     let quoted: QuotedSinkSheet
@@ -22,6 +24,7 @@ struct RecordSinkView: View {
     @State private var fixtures = ShopFixtures.cached
     @State private var loading = true
     @State private var placing = "faucet"
+    @State private var modelKnown: Bool?
 
     init(cutout: CachedCutout, quoted: QuotedSinkSheet, viewModel: ActiveVisitViewModel, isReadOnly: Bool) {
         self.cutout = cutout
@@ -42,6 +45,8 @@ struct RecordSinkView: View {
         _depthText = State(initialValue: inches(start.measuredDepth))
         _spacingText = State(initialValue: inches(start.faucetSpacing))
         _note = State(initialValue: cutout.locationNote ?? "")
+        _modelKnown = State(initialValue: cutout.checkedAt == nil || start.sinkPicked != true ? nil
+                            : start.make?.nonEmpty != nil || start.model?.nonEmpty != nil)
     }
 
     private var sink: ShopFixtures.Sink? { fixtures?.sinks.first { $0.id == check.sinkProductId } }
@@ -52,6 +57,13 @@ struct RecordSinkView: View {
     private var faucetHoles: Int { faucet?.holeCount ?? check.faucetHoles ?? 0 }
     /// A size has to come from the tape unless the list has it.
     private var needsMeasuring: Bool { sink.map { $0.isGeneric || $0.cutoutWidth == nil || $0.cutoutDepth == nil } ?? false }
+    private var noKnownModel: Bool { sink?.isGeneric == true && modelKnown == false }
+    /// A tech's measurement outside the shop's tolerance of the list's size.
+    private var offTheList: Bool {
+        guard let sink, let lw = sink.cutoutWidth, let ld = sink.cutoutDepth, !sink.isGeneric,
+              let w = check.measuredWidth, let d = check.measuredDepth else { return false }
+        return abs(w - lw) > quoted.tolerance || abs(d - ld) > quoted.tolerance
+    }
     private var addsPrice: Bool {
         (ours && sink?.offered == true) || (check.faucetSuppliedBy == "shop" && faucet?.offered == true)
     }
@@ -136,15 +148,27 @@ struct RecordSinkView: View {
                     }
                     .disabled(isReadOnly)
                     .accessibilityIdentifier("sinkPicker")
-                    .onChange(of: check.sinkProductId) { dropHolesOffTheSink() }
+                    .onChange(of: check.sinkProductId) { old, _ in
+                        // A listed sink's make and model aren't this one's.
+                        if fixtures.sinks.contains(where: { $0.id == old && !$0.isGeneric }) {
+                            check.make = nil
+                            check.model = nil
+                            modelKnown = nil
+                        }
+                        dropHolesOffTheSink()
+                    }
                 } else {
                     Text(loading ? "Loading the shop's sinks…" : "The shop's sinks need signal the first time. Save \"Not yet\" with a note, or try again when you have signal.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             if sink?.isGeneric == true {
-                TextField("Make", text: binding(\.make)).autocorrectionDisabled().disabled(isReadOnly).accessibilityIdentifier("sinkMake")
-                TextField("Model", text: binding(\.model)).autocorrectionDisabled().disabled(isReadOnly).accessibilityIdentifier("sinkModel")
+                YesNo(title: "Do you know the make and model?", yes: "Yes", no: "No box, unknown",
+                      value: $modelKnown, disabled: isReadOnly)
+                if modelKnown == true {
+                    TextField("Make", text: binding(\.make)).autocorrectionDisabled().disabled(isReadOnly).accessibilityIdentifier("sinkMake")
+                    TextField("Model", text: binding(\.model)).autocorrectionDisabled().disabled(isReadOnly).accessibilityIdentifier("sinkModel")
+                }
                 Picker("Mount", selection: $check.mount) {
                     Text("Not set").tag(String?.none)
                     ForEach(SinkCheck.mounts, id: \.0) { Text($0.1).tag(Optional($0.0)) }
@@ -155,7 +179,7 @@ struct RecordSinkView: View {
                 YesNo(title: "Is the sink here?", yes: "Yes, it's here", no: "Not here",
                       value: $check.sinkOnSite, disabled: isReadOnly)
                 if check.sinkOnSite == true {
-                    EvidencePhotoButton(title: "Photo of the box label or model number", done: hasPhoto, disabled: isReadOnly) { image in
+                    EvidencePhotoButton(title: noKnownModel ? "Photo of the sink" : "Photo of the box label or model number", done: hasPhoto, disabled: isReadOnly) { image in
                         viewModel.saveEvidencePhoto(image, cutout: cutout, category: "sink_label", context: modelContext)
                     }
                 }
@@ -182,6 +206,11 @@ struct RecordSinkView: View {
                     .onChange(of: depthText) { check.measuredDepth = Inches.parse(depthText) }
                     if (check.measuredWidth == nil && !widthText.isEmpty) || (check.measuredDepth == nil && !depthText.isEmpty) {
                         Text("Type inches like 29 1/2 or 29.5").font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let sink, offTheList {
+                        Label("Different from the list (\(Inches.size(sink.cutoutWidth, sink.cutoutDepth))). The sheet keeps the list's size and the office checks this sink.",
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption).foregroundStyle(.red)
                     }
                 }
             }
@@ -267,13 +296,18 @@ struct RecordSinkView: View {
         var out: [String] = []
         if check.sinkSuppliedBy == nil { out.append("Who supplies the sink") }
         if sink == nil { out.append("Which sink") }
-        if sink?.isGeneric == true && check.make?.nonEmpty == nil && check.model?.nonEmpty == nil { out.append("The sink's make and model") }
+        if sink?.isGeneric == true {
+            if modelKnown == nil { out.append("Say whether you know the make and model") }
+            if modelKnown == true && check.make?.nonEmpty == nil && check.model?.nonEmpty == nil { out.append("The sink's make and model") }
+        }
         if sink != nil && !ours {
             if check.sinkOnSite == nil { out.append("Say whether the sink is on site") }
             if check.sinkOnSite == true {
-                if !hasSinkPhoto { out.append("Photo of the sink's box label or model number") }
+                if !hasSinkPhoto { out.append(noKnownModel ? "Photo of the sink" : "Photo of the sink's box label or model number") }
                 if check.measuredWidth == nil || check.measuredDepth == nil { out.append("Measure the sink's cutout") }
             }
+            // With no model there's no spec to look up later, so the measurement is the only size.
+            if noKnownModel && check.sinkOnSite == false { out.append("Measure the sink: with no known model, it has to be here") }
         }
         if hasFaucet {
             if !hasFaucetPhoto { out.append("Photo of the faucet or its spec sheet") }
@@ -294,6 +328,10 @@ struct RecordSinkView: View {
         if let sink, !sink.isGeneric {
             a.make = sink.make.nonEmpty
             a.model = sink.model.nonEmpty ?? sink.name
+        }
+        if noKnownModel {
+            a.make = nil
+            a.model = nil
         }
         if ours { a.sinkOnSite = false }
         if let faucet {
