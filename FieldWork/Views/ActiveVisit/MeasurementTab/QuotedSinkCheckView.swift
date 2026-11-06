@@ -34,7 +34,9 @@ struct QuotedSinkCheckView: View {
 
     var body: some View {
         NavigationStack {
-            if let q = cutout.quoted {
+            if let q = cutout.quoted, q.needsSink {
+                RecordSinkView(cutout: cutout, quoted: q, viewModel: viewModel, isReadOnly: isReadOnly)
+            } else if let q = cutout.quoted {
                 form(q)
             } else {
                 Text("This sink's sheet couldn't be read. Pull down on the schedule to refresh.")
@@ -137,8 +139,8 @@ struct QuotedSinkCheckView: View {
                     viewModel.saveEvidencePhoto(image, cutout: cutout, category: "sink_label", context: modelContext)
                 }
             }
-            TextField("Make", text: binding(\.make)).disabled(isReadOnly)
-            TextField("Model", text: binding(\.model)).disabled(isReadOnly)
+            TextField("Make", text: binding(\.make)).autocorrectionDisabled().disabled(isReadOnly)
+            TextField("Model", text: binding(\.model)).autocorrectionDisabled().disabled(isReadOnly)
             Picker("Mount", selection: $check.mount) {
                 Text("Not set").tag(String?.none)
                 ForEach(SinkCheck.mounts, id: \.0) { Text($0.1).tag(Optional($0.0)) }
@@ -193,8 +195,8 @@ struct QuotedSinkCheckView: View {
                                 done: hasPhoto, disabled: isReadOnly) { image in
                 viewModel.saveEvidencePhoto(image, cutout: cutout, category: "faucet", context: modelContext)
             }
-            TextField("Make", text: binding(\.faucetMake)).disabled(isReadOnly)
-            TextField("Model", text: binding(\.faucetModel)).disabled(isReadOnly)
+            TextField("Make", text: binding(\.faucetMake)).autocorrectionDisabled().disabled(isReadOnly)
+            TextField("Model", text: binding(\.faucetModel)).autocorrectionDisabled().disabled(isReadOnly)
             Stepper("Faucet holes: \(check.faucetHoles ?? 0)", value: Binding(
                 get: { check.faucetHoles ?? 0 },
                 set: { n in
@@ -244,7 +246,7 @@ struct QuotedSinkCheckView: View {
 }
 
 /// Two buttons for a yes/no that starts unanswered (so it can't be left on a default).
-private struct YesNo: View {
+struct YesNo: View {
     let title: String
     let yes: String
     let no: String
@@ -274,7 +276,7 @@ private struct YesNo: View {
 
 /// Takes an evidence photo with the camera. Only the iOS Simulator (no camera) picks from the
 /// photo library instead, so on a phone the photo is always taken on site.
-private struct EvidencePhotoButton: View {
+struct EvidencePhotoButton: View {
     let title: String
     let done: Bool
     let disabled: Bool
@@ -312,7 +314,7 @@ private struct EvidencePhotoButton: View {
 
 /// The sink cutout from above with its possible hole positions behind it (to scale). Filled circles
 /// are holes, coloured by what they're for; dashed rings are where the sheet put them.
-private struct HoleLayout: View {
+struct HoleLayout: View {
     let quoted: QuotedSinkSheet
     @Binding var holes: [SheetHole]
     let uses: [(use: String, label: String, max: Int)]

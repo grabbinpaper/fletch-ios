@@ -33,6 +33,14 @@ final class CachedCutout {
     var faucetOnSite: Bool?
     var checkedAt: Date?
     var differences: [String] = []
+    // A sheet with no sink: what the tech recorded, and what the office did with it.
+    var sinkPicked: Bool?
+    var sinkProductId: UUID?
+    var sinkSuppliedBy: String?
+    var faucetProductId: UUID?
+    var faucetSuppliedBy: String?
+    var faucetHoleSpacing: Double?
+    var sheetResult: String?
     /// Evidence photo categories the office already has ("sink_label", "faucet").
     var serverPhotoCategories: [String] = []
 
@@ -92,7 +100,9 @@ final class CachedCutout {
     var sinkCheck: SinkCheck {
         SinkCheck(make: make, model: modelName, mount: sinkInstallType, measuredWidth: measuredCutoutWidth,
                   measuredDepth: measuredCutoutDepth, faucetMake: faucetMake, faucetModel: faucetModel,
-                  faucetHoles: faucetHoles, holes: holes, sinkOnSite: sinkOnSite, faucetOnSite: faucetOnSite)
+                  faucetHoles: faucetHoles, holes: holes, sinkOnSite: sinkOnSite, faucetOnSite: faucetOnSite,
+                  sinkPicked: sinkPicked, sinkProductId: sinkProductId, sinkSuppliedBy: sinkSuppliedBy,
+                  faucetProductId: faucetProductId, faucetSuppliedBy: faucetSuppliedBy, faucetSpacing: faucetHoleSpacing)
     }
 
     /// Fills in a quoted sink from the schedule (the server's copy).
@@ -119,6 +129,23 @@ final class CachedCutout {
         checkedAt = remote.checkedAt.map { parseDatetime($0) ?? .distantPast }
         differences = remote.differences ?? []
         serverPhotoCategories = remote.photoCategories ?? []
+        sinkPicked = remote.sinkPicked
+        sinkProductId = remote.sinkProductId
+        sinkSuppliedBy = remote.sinkSuppliedBy
+        faucetProductId = remote.faucetProductId
+        faucetSuppliedBy = remote.faucetSuppliedBy
+        faucetHoleSpacing = remote.faucetHoleSpacing
+        sheetResult = remote.sheetResult
+    }
+
+    /// What the office did with a recorded sink, once the schedule has told the phone.
+    var sheetResultWords: String? {
+        switch sheetResult {
+        case "on_sheet": return "On the job's sheet"
+        case "change_order": return "With the office: the customer approves the price"
+        case "sheet_moved": return "The office changed the sheet first, so they'll compare"
+        default: return nil
+        }
     }
 
     var displayType: String {
