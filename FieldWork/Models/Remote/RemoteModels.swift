@@ -484,6 +484,13 @@ struct ScheduleCutout: Codable, Identifiable {
     let checkedAt: String?
     let differences: [String]?
     let photoCategories: [String]?
+    let sinkPicked: Bool?
+    let sinkProductId: UUID?
+    let sinkSuppliedBy: String?
+    let faucetProductId: UUID?
+    let faucetSuppliedBy: String?
+    let faucetHoleSpacing: Double?
+    let sheetResult: String?
 
     enum CodingKeys: String, CodingKey {
         case source, make, model, count, quoted, holes, differences
@@ -505,6 +512,13 @@ struct ScheduleCutout: Codable, Identifiable {
         case faucetOnSite = "faucet_on_site"
         case checkedAt = "checked_at"
         case photoCategories = "photo_categories"
+        case sinkPicked = "sink_picked"
+        case sinkProductId = "sink_product_id"
+        case sinkSuppliedBy = "sink_supplied_by"
+        case faucetProductId = "faucet_product_id"
+        case faucetSuppliedBy = "faucet_supplied_by"
+        case faucetHoleSpacing = "faucet_hole_spacing"
+        case sheetResult = "sheet_result"
     }
 
     private static func json<T: Encodable>(_ v: T?) -> String? {

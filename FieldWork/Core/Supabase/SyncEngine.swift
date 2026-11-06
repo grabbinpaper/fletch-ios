@@ -13,6 +13,8 @@ actor SyncEngine {
     private let networkMonitor: NetworkMonitor
 
     private var isProcessing = false
+    /// Something was queued during a run, after that run picked what to do.
+    private var runAgain = false
     private var retryCount = 0
     private let maxRetries = 5
 
@@ -31,7 +33,10 @@ actor SyncEngine {
     }
 
     func processPendingOperations() async {
-        guard !isProcessing else { return }
+        guard !isProcessing else {
+            runAgain = true
+            return
+        }
         guard networkMonitor.isConnected else {
             status = .error("Offline")
             return
@@ -73,6 +78,10 @@ actor SyncEngine {
         }
 
         isProcessing = false
+        if runAgain {
+            runAgain = false
+            await processPendingOperations()
+        }
     }
 
     func queueOperation(
@@ -136,6 +145,9 @@ actor SyncEngine {
             try await syncCutoutDelete(operation)
         case "update_cutout_check":
             try await syncCutoutCheck(operation)
+        case "record_sink_on_site":
+            let p = try JSONDecoder().decode(CutoutDeletePayload.self, from: operation.payload)
+            try await FieldworkWebAPI.recordSink(cutoutId: p.cutoutId, supabase: supabase)
         case "insert_backsplash_measurement":
             try await syncBacksplashInsert(operation)
         case "delete_backsplash_measurement":
@@ -486,6 +498,46 @@ actor SyncEngine {
             let checked_at: String
             let checked_lat: Double?
             let checked_lng: Double?
+            let sink_picked: Bool?
+            let sink_product_id: String?
+            let sink_supplied_by: String?
+            let faucet_product_id: String?
+            let faucet_supplied_by: String?
+            let faucet_hole_spacing: Double?
+
+            enum CodingKeys: String, CodingKey {
+                case make, model, sink_install_type, faucet_make, faucet_model, faucet_holes, holes
+                case measured_cutout_width, measured_cutout_depth, sink_on_site, faucet_on_site, bring_to_shop
+                case location_note, checked_at, checked_lat, checked_lng, sink_picked, sink_product_id
+                case sink_supplied_by, faucet_product_id, faucet_supplied_by, faucet_hole_spacing
+            }
+
+            // Blanks are sent as blanks, so an answer the tech took back is cleared.
+            func encode(to encoder: Encoder) throws {
+                var c = encoder.container(keyedBy: CodingKeys.self)
+                try c.encode(make, forKey: .make)
+                try c.encode(model, forKey: .model)
+                try c.encode(sink_install_type, forKey: .sink_install_type)
+                try c.encode(faucet_make, forKey: .faucet_make)
+                try c.encode(faucet_model, forKey: .faucet_model)
+                try c.encode(faucet_holes, forKey: .faucet_holes)
+                try c.encode(holes, forKey: .holes)
+                try c.encode(measured_cutout_width, forKey: .measured_cutout_width)
+                try c.encode(measured_cutout_depth, forKey: .measured_cutout_depth)
+                try c.encode(sink_on_site, forKey: .sink_on_site)
+                try c.encode(faucet_on_site, forKey: .faucet_on_site)
+                try c.encode(bring_to_shop, forKey: .bring_to_shop)
+                try c.encode(location_note, forKey: .location_note)
+                try c.encode(checked_at, forKey: .checked_at)
+                try c.encode(checked_lat, forKey: .checked_lat)
+                try c.encode(checked_lng, forKey: .checked_lng)
+                try c.encode(sink_picked, forKey: .sink_picked)
+                try c.encode(sink_product_id, forKey: .sink_product_id)
+                try c.encode(sink_supplied_by, forKey: .sink_supplied_by)
+                try c.encode(faucet_product_id, forKey: .faucet_product_id)
+                try c.encode(faucet_supplied_by, forKey: .faucet_supplied_by)
+                try c.encode(faucet_hole_spacing, forKey: .faucet_hole_spacing)
+            }
         }
 
         try await supabase.client
@@ -494,8 +546,10 @@ actor SyncEngine {
                 make: p.make, model: p.model, sink_install_type: p.mount,
                 faucet_make: p.faucetMake, faucet_model: p.faucetModel, faucet_holes: p.faucetHoles,
                 holes: p.holes, measured_cutout_width: p.measuredWidth, measured_cutout_depth: p.measuredDepth,
-                sink_on_site: p.sinkOnSite, faucet_on_site: p.faucetOnSite, bring_to_shop: p.sinkOnSite == false,
-                location_note: p.note, checked_at: p.checkedAt.ISO8601Format(), checked_lat: p.latitude, checked_lng: p.longitude
+                sink_on_site: p.sinkOnSite, faucet_on_site: p.faucetOnSite, bring_to_shop: p.bringToShop ?? (p.sinkOnSite == false),
+                location_note: p.note, checked_at: p.checkedAt.ISO8601Format(), checked_lat: p.latitude, checked_lng: p.longitude,
+                sink_picked: p.sinkPicked, sink_product_id: p.sinkProductId?.uuidString, sink_supplied_by: p.sinkSuppliedBy,
+                faucet_product_id: p.faucetProductId?.uuidString, faucet_supplied_by: p.faucetSuppliedBy, faucet_hole_spacing: p.faucetSpacing
             ))
             .eq("cutout_id", value: p.cutoutId.uuidString)
             .execute()
@@ -704,6 +758,13 @@ struct CutoutCheckPayload: Codable {
     let checkedAt: Date
     let latitude: Double?
     let longitude: Double?
+    var bringToShop: Bool? = nil
+    var sinkPicked: Bool? = nil
+    var sinkProductId: UUID? = nil
+    var sinkSuppliedBy: String? = nil
+    var faucetProductId: UUID? = nil
+    var faucetSuppliedBy: String? = nil
+    var faucetSpacing: Double? = nil
 }
 
 struct CutoutDeletePayload: Codable {

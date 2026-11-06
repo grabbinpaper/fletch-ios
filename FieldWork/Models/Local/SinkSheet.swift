@@ -39,15 +39,17 @@ struct SheetExtra: Codable, Hashable {
 /// The sheet as it was when the visit started (visit_cutout.quoted).
 struct QuotedSinkSheet: Codable {
     let version: Int?
+    let sinkProductId: UUID?
+    let faucetProductId: UUID?
     let sinkName: String?
     let sinkMake: String?
     let sinkModel: String?
     let sinkMount: String?
     let sinkShape: String?
     let sinkSuppliedBy: String?
-    let sinkCutoutWidth: Double?
-    let sinkCutoutDepth: Double?
-    let sinkHolePositions: [Double]?
+    var sinkCutoutWidth: Double?
+    var sinkCutoutDepth: Double?
+    var sinkHolePositions: [Double]?
     let sinkMaxHoles: Int?
     let faucetName: String?
     let faucetMake: String?
@@ -57,12 +59,14 @@ struct QuotedSinkSheet: Codable {
     let faucetHoleSpacing: Double?
     let faucetHoleSize: Double?
     let extras: [SheetExtra]?
-    let holes: [SheetHole]?
+    var holes: [SheetHole]?
     let note: String?
     let cutoutTolerance: Double?
 
     enum CodingKeys: String, CodingKey {
         case version, extras, holes, note
+        case sinkProductId = "sink_product_id"
+        case faucetProductId = "faucet_product_id"
         case sinkName = "sink_name"
         case sinkMake = "sink_make"
         case sinkModel = "sink_model"
@@ -82,6 +86,9 @@ struct QuotedSinkSheet: Codable {
         case faucetHoleSize = "faucet_hole_size"
         case cutoutTolerance = "cutout_tolerance"
     }
+
+    /// No sink was picked when the visit started: the tech records it instead of checking it.
+    var needsSink: Bool { sinkProductId == nil }
 
     var sinkTitle: String { [sinkMake, sinkModel].compactMap { $0 }.joined(separator: " ").nonEmpty ?? sinkName ?? "Sink" }
     var faucetTitle: String? { [faucetMake, faucetModel].compactMap { $0 }.joined(separator: " ").nonEmpty ?? faucetName }
@@ -129,6 +136,13 @@ struct SinkCheck: Equatable {
     var holes: [SheetHole]
     var sinkOnSite: Bool?
     var faucetOnSite: Bool?
+    // Only on a sheet with no sink (`needsSink`), where the tech records it.
+    var sinkPicked: Bool? = nil
+    var sinkProductId: UUID? = nil
+    var sinkSuppliedBy: String? = nil
+    var faucetProductId: UUID? = nil
+    var faucetSuppliedBy: String? = nil
+    var faucetSpacing: Double? = nil
 
     private static func norm(_ parts: String?...) -> String {
         parts.compactMap { $0 }.joined().lowercased().filter { $0.isLetter || $0.isNumber }
@@ -142,6 +156,7 @@ struct SinkCheck: Equatable {
     /// faucet, faucet_holes, holes. Something the sheet didn't say isn't a difference.
     func differences(from q: QuotedSinkSheet) -> [String] {
         var out: [String] = []
+        if q.needsSink { return out }
         let qSink = Self.norm(q.sinkMake, q.sinkModel)
         if !qSink.isEmpty && qSink != Self.norm(make, model) { out.append("sink") }
         if let qm = q.sinkMount, mount != qm { out.append("mount") }

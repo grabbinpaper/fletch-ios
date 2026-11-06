@@ -307,7 +307,16 @@ final class ActiveVisitViewModel {
         cutout.measuredCutoutDepth = check.measuredDepth
         cutout.sinkOnSite = check.sinkOnSite
         cutout.faucetOnSite = check.faucetOnSite
-        cutout.bringToShop = check.sinkOnSite == false
+        // The shop's own sink, or none picked yet: nobody has to bring anything in.
+        let bringToShop = check.sinkOnSite == false && check.sinkSuppliedBy != "shop" && check.sinkPicked != false
+        cutout.bringToShop = bringToShop
+        cutout.sinkPicked = check.sinkPicked
+        cutout.sinkProductId = check.sinkProductId
+        cutout.sinkSuppliedBy = check.sinkSuppliedBy
+        cutout.faucetProductId = check.faucetProductId
+        cutout.faucetSuppliedBy = check.faucetSuppliedBy
+        cutout.faucetHoleSpacing = check.faucetSpacing
+        cutout.sheetResult = nil
         cutout.locationNote = note
         cutout.checkedAt = Date()
         if let q = cutout.quoted {
@@ -323,8 +332,13 @@ final class ActiveVisitViewModel {
             faucetMake: check.faucetMake, faucetModel: check.faucetModel, faucetHoles: check.faucetHoles,
             holes: check.holes, measuredWidth: check.measuredWidth, measuredDepth: check.measuredDepth,
             sinkOnSite: check.sinkOnSite, faucetOnSite: check.faucetOnSite, note: note, checkedAt: checkedAt,
-            latitude: appState.locationManager.latitude, longitude: appState.locationManager.longitude
+            latitude: appState.locationManager.latitude, longitude: appState.locationManager.longitude,
+            bringToShop: bringToShop, sinkPicked: check.sinkPicked, sinkProductId: check.sinkProductId,
+            sinkSuppliedBy: check.sinkSuppliedBy, faucetProductId: check.faucetProductId,
+            faucetSuppliedBy: check.faucetSuppliedBy, faucetSpacing: check.faucetSpacing
         )
+        let recorded = cutout.quoted?.needsSink == true
+            ? try? JSONEncoder().encode(CutoutDeletePayload(cutoutId: cutout.cutoutId)) : nil
         if let encoded = try? JSONEncoder().encode(payload) {
             Task {
                 await appState.syncEngine.queueOperation(
@@ -334,8 +348,28 @@ final class ActiveVisitViewModel {
                     payload: encoded,
                     in: context
                 )
+                // Then to the job's sheet, once the answers are at the office.
+                if let recorded {
+                    await appState.syncEngine.queueOperation(
+                        type: "record_sink_on_site",
+                        entityType: "visit_cutout",
+                        entityId: cutout.cutoutId.uuidString,
+                        payload: recorded,
+                        in: context
+                    )
+                }
             }
         }
+    }
+
+    /// The shop's sinks and faucets: the last copy straight away, then a fresh one if there's signal.
+    func loadShopFixtures() async -> ShopFixtures? {
+        guard let appState else { return ShopFixtures.cached }
+        if let data = try? await FieldworkWebAPI.fixtures(supabase: appState.supabaseManager),
+           let fresh = ShopFixtures.store(data) {
+            return fresh
+        }
+        return ShopFixtures.cached
     }
 
     // MARK: - Backsplash Measurements

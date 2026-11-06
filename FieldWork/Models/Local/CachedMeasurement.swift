@@ -128,7 +128,10 @@ final class CachedMeasurement {
         for r in remote ?? [] {
             if let local = cutouts.first(where: { $0.cutoutId == r.cutoutId }) {
                 if local.isQuotedSink {
-                    if local.checkedAt == nil { local.applyRemote(r) } else { local.serverPhotoCategories = r.photoCategories ?? [] }
+                    if local.checkedAt == nil { local.applyRemote(r) } else {
+                        local.serverPhotoCategories = r.photoCategories ?? []
+                        local.sheetResult = r.sheetResult
+                    }
                 }
                 continue
             }

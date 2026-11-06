@@ -34,6 +34,7 @@
 		5FFFC382F4B050354B0AD656 /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67534B67BA973A83BD5C1EFE /* ScheduleViewModel.swift */; };
 		6210E92026B583664C557EBE /* CooktopCutoutForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC12D2BF9DD886CE9606046 /* CooktopCutoutForm.swift */; };
 		63C4B14F7A4EBE619642F2BE /* CutoutSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDEE9E49ABD9478924851723 /* CutoutSection.swift */; };
+		6708D151661CC82789E16AD0 /* RecordSinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6896DE6FEC24E2B3FA6C5CA4 /* RecordSinkView.swift */; };
 		6F9B8816F92E996B155BCEA6 /* MeasurementTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 298BDA54DC3CD9AA57120FCD /* MeasurementTabView.swift */; };
 		818DAB91AF7779CD7C1DB30E /* SinkCutoutForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F51BAE8FE697A419314D05 /* SinkCutoutForm.swift */; };
 		82E7207686D64A08BB5088D4 /* DemoMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 097521570C8FBFE5A69FBDB1 /* DemoMode.swift */; };
@@ -64,6 +65,7 @@
 		C74CF533910C6FC8E020D163 /* BacksplashSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB11ACF2B01BE70683FE8EF2 /* BacksplashSection.swift */; };
 		C80866D5D9E53A8C52246669 /* AddCutoutSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 283D231F6A0AEE0F7DB28440 /* AddCutoutSheet.swift */; };
 		CE2EE82DD76A0A3A43240A44 /* StoneFlowTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BDD59F22DEC5BA97AC7FD86 /* StoneFlowTheme.swift */; };
+		D07695DCE2005EE858999B30 /* ShopFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = D979C8A8BACDA22C38FF247E /* ShopFixtures.swift */; };
 		D42B1A34C42A84C7503F392F /* ScheduleJobRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D095DABC0D652B9DD333FBB /* ScheduleJobRow.swift */; };
 		D53707B73B6EFDD0A1698314 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7255C6712031C2B57777E9B /* ScheduleView.swift */; };
 		D581C4D28793B15791631074 /* SupabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA96418329537BF140D5DA9D /* SupabaseManager.swift */; };
@@ -110,6 +112,7 @@
 		5D095DABC0D652B9DD333FBB /* ScheduleJobRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleJobRow.swift; sourceTree = "<group>"; };
 		610CB6823B8F76751FEE61CB /* CachedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedModels.swift; sourceTree = "<group>"; };
 		67534B67BA973A83BD5C1EFE /* ScheduleViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewModel.swift; sourceTree = "<group>"; };
+		6896DE6FEC24E2B3FA6C5CA4 /* RecordSinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordSinkView.swift; sourceTree = "<group>"; };
 		6AF7F44CD643943EC71BA79F /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
 		6F69A576CF165B782D352423 /* SiteConditionDefinitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteConditionDefinitions.swift; sourceTree = "<group>"; };
 		7108F818194362F74721C76C /* InstallSignTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallSignTabView.swift; sourceTree = "<group>"; };
@@ -148,6 +151,7 @@
 		CCDC4118B29E96AA5DDB0CEC /* PhotoTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTabView.swift; sourceTree = "<group>"; };
 		D0CF459C3FFD1BBA64CA8411 /* SiteConditionTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteConditionTabView.swift; sourceTree = "<group>"; };
 		D2F349770D91CC9CC61D25F1 /* JobDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobDetailView.swift; sourceTree = "<group>"; };
+		D979C8A8BACDA22C38FF247E /* ShopFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopFixtures.swift; sourceTree = "<group>"; };
 		DBC12D2BF9DD886CE9606046 /* CooktopCutoutForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CooktopCutoutForm.swift; sourceTree = "<group>"; };
 		DD4CD2AC1356827AF824E09B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E3F4833EC2270278D235257A /* StartTripSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartTripSheet.swift; sourceTree = "<group>"; };
@@ -178,6 +182,7 @@
 				88AF1D2439B548E999CF89FE /* CachedMeasurement.swift */,
 				610CB6823B8F76751FEE61CB /* CachedModels.swift */,
 				14DBC0F76C33089EB6A56B83 /* InstallModels.swift */,
+				D979C8A8BACDA22C38FF247E /* ShopFixtures.swift */,
 				92C40A4AF4259BED525FD9BC /* SinkSheet.swift */,
 			);
 			path = Local;
@@ -446,6 +451,7 @@
 				B0E9DF8C906D0ACDDF73B775 /* FinishedEndsPicker.swift */,
 				298BDA54DC3CD9AA57120FCD /* MeasurementTabView.swift */,
 				2FA7B0F36024AC71B53E2F1D /* QuotedSinkCheckView.swift */,
+				6896DE6FEC24E2B3FA6C5CA4 /* RecordSinkView.swift */,
 				23275D7113ABB17A0DC07D17 /* SeamLocationEditor.swift */,
 				05F51BAE8FE697A419314D05 /* SinkCutoutForm.swift */,
 			);
@@ -639,6 +645,7 @@
 				BE29816F88B4B9BCD56DE792 /* PhotoMarkupView.swift in Sources */,
 				E6CE5DF4EFFC55090B2D9618 /* PhotoTabView.swift in Sources */,
 				ACA69A84EE5A5A137C8FC4FC /* QuotedSinkCheckView.swift in Sources */,
+				6708D151661CC82789E16AD0 /* RecordSinkView.swift in Sources */,
 				538B9725B724C3BA6FBE9B11 /* RemoteModels.swift in Sources */,
 				D42B1A34C42A84C7503F392F /* ScheduleJobRow.swift in Sources */,
 				D53707B73B6EFDD0A1698314 /* ScheduleView.swift in Sources */,
@@ -646,6 +653,7 @@
 				D947C95374D4633FA9464650 /* SeamLocationEditor.swift in Sources */,
 				3EF708983434DB95DB27E35F /* SettingsView.swift in Sources */,
 				5544954FA9E02160BB163569 /* SharedComponents.swift in Sources */,
+				D07695DCE2005EE858999B30 /* ShopFixtures.swift in Sources */,
 				5EEE3D9730A448B31AF3BE75 /* SignaturePadView.swift in Sources */,
 				13A0BDA236A02410DF984D6D /* SignatureTabView.swift in Sources */,
 				818DAB91AF7779CD7C1DB30E /* SinkCutoutForm.swift in Sources */,

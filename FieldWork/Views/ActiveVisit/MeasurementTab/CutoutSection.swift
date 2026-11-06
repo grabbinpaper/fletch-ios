@@ -71,7 +71,15 @@ private struct QuotedSinkRow: View {
                     HStack(spacing: 6) {
                         Text("Sink").font(.subheadline.bold())
                         StatusBadge(text: "Sink sheet v\(cutout.sinkSheetVersion ?? 1)", color: .sfInkMuted)
-                        if cutout.checkedAt == nil {
+                        if q?.needsSink == true {
+                            if cutout.checkedAt == nil {
+                                StatusBadge(text: "Record on site", color: .sfWarning)
+                            } else if cutout.sinkPicked == false {
+                                StatusBadge(text: "Not picked yet", color: .sfWarning)
+                            } else {
+                                StatusBadge(text: "Recorded", color: .sfSuccess)
+                            }
+                        } else if cutout.checkedAt == nil {
                             StatusBadge(text: "Check on site", color: .sfWarning)
                         } else if !changes.isEmpty {
                             StatusBadge(text: "CHANGED", color: .sfDanger)
@@ -79,7 +87,12 @@ private struct QuotedSinkRow: View {
                             StatusBadge(text: "Matches sheet", color: .sfSuccess)
                         }
                     }
-                    if let q {
+                    if q?.needsSink == true {
+                        Text(cutout.displayDetail.nonEmpty ?? "No sink picked on the sheet").font(.caption).foregroundStyle(.secondary)
+                        if let result = cutout.sheetResultWords {
+                            Text(result).font(.caption2).foregroundStyle(.secondary)
+                        }
+                    } else if let q {
                         Text("\(q.sinkTitle) · \(Inches.size(q.sinkCutoutWidth, q.sinkCutoutDepth))")
                             .font(.caption).foregroundStyle(.secondary)
                         if let faucet = q.faucetTitle {
