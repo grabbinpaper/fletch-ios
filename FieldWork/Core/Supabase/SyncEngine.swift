@@ -147,7 +147,7 @@ actor SyncEngine {
             try await syncCutoutCheck(operation)
         case "record_sink_on_site":
             let p = try JSONDecoder().decode(CutoutDeletePayload.self, from: operation.payload)
-            try await FieldworkWebAPI.recordSink(cutoutId: p.cutoutId, supabase: supabase)
+            try await FieldworkWebAPI.recordSink(cutoutId: p.cutoutId)
         case "insert_backsplash_measurement":
             try await syncBacksplashInsert(operation)
         case "delete_backsplash_measurement":

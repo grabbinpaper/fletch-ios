@@ -210,7 +210,7 @@ struct RecordSinkView: View {
                     if let sink, offTheList {
                         Label("Different from the list (\(Inches.size(sink.cutoutWidth, sink.cutoutDepth))). The sheet keeps the list's size and the office checks this sink.",
                               systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption).foregroundStyle(.red)
+                            .font(.caption).foregroundStyle(.sfDanger)
                     }
                 }
             }

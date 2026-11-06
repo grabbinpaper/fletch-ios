@@ -364,8 +364,7 @@ final class ActiveVisitViewModel {
 
     /// The shop's sinks and faucets: the last copy straight away, then a fresh one if there's signal.
     func loadShopFixtures() async -> ShopFixtures? {
-        guard let appState else { return ShopFixtures.cached }
-        if let data = try? await FieldworkWebAPI.fixtures(supabase: appState.supabaseManager),
+        if let data = try? await FieldworkWebAPI.fixtures(),
            let fresh = ShopFixtures.store(data) {
             return fresh
         }

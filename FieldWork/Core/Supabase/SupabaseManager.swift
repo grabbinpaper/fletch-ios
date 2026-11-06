@@ -72,11 +72,13 @@ enum FieldworkWebAPI {
         }
     }
 
-    private static func authorized(_ path: String, supabase: SupabaseManager) async throws -> URLRequest {
+    private static func authorized(_ path: String) async throws -> URLRequest {
         guard let baseURL else { throw APIError(message: "The website address (WEB_APP_URL) isn't set in this build") }
-        let session = try await supabase.client.auth.session
+        guard let token = try await SupabaseManager.clerkSessionToken() else {
+            throw APIError(message: "Not signed in")
+        }
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
-        request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         return request
     }
 
@@ -90,8 +92,8 @@ enum FieldworkWebAPI {
     }
 
     /// Carries a sink the tech recorded to the job's sheet (or a change order). Safe to repeat.
-    static func recordSink(cutoutId: UUID, supabase: SupabaseManager) async throws {
-        var request = try await authorized("api/fieldwork/record-sink", supabase: supabase)
+    static func recordSink(cutoutId: UUID) async throws {
+        var request = try await authorized("api/fieldwork/record-sink")
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: ["cutoutId": cutoutId.uuidString])
@@ -99,7 +101,7 @@ enum FieldworkWebAPI {
     }
 
     /// The shop's sinks and faucets.
-    static func fixtures(supabase: SupabaseManager) async throws -> Data {
-        try await send(authorized("api/fieldwork/fixtures", supabase: supabase), failure: "Couldn't load the shop's sinks")
+    static func fixtures() async throws -> Data {
+        try await send(authorized("api/fieldwork/fixtures"), failure: "Couldn't load the shop's sinks")
     }
 }
