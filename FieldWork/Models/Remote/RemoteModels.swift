@@ -89,6 +89,9 @@ struct ScheduleBooking: Codable, Identifiable {
     let siteLongitude: Double?
     let notes: String?
     let internalNotes: String?
+    /// Helpers going with the person responsible (they carry and lift; no app). Names are optional.
+    let helperCount: Int?
+    let helperNames: String?
     let service: ScheduleService
     let jobService: ScheduleJobService?
     let job: ScheduleJob?
@@ -110,6 +113,8 @@ struct ScheduleBooking: Codable, Identifiable {
         case siteLongitude = "site_longitude"
         case notes
         case internalNotes = "internal_notes"
+        case helperCount = "helper_count"
+        case helperNames = "helper_names"
         case service
         case jobService = "job_service"
         case job, customer, contact, surfaces, visit

@@ -71,6 +71,11 @@ struct JobDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                if let helpers = viewModel.booking.helpersText {
+                    Label(helpers, systemImage: "person.2.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(.sfInkMuted)
+                }
             }
 
             Spacer()

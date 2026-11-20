@@ -46,6 +46,8 @@ final class CachedBooking: Hashable {
     var siteLatitude: Double?
     var siteLongitude: Double?
     var notes: String?
+    var helperCount: Int = 0
+    var helperNames: String?
     var serviceName: String
     var serviceCode: String?
     var serviceId: UUID
@@ -120,6 +122,8 @@ final class CachedBooking: Hashable {
         self.siteLatitude = booking.siteLatitude
         self.siteLongitude = booking.siteLongitude
         self.notes = booking.notes
+        self.helperCount = booking.helperCount ?? 0
+        self.helperNames = booking.helperNames
         self.serviceName = booking.service.name
         self.serviceCode = booking.service.code
         self.serviceId = booking.service.serviceId
@@ -211,6 +215,8 @@ final class CachedBooking: Hashable {
         self.status = booking.status
         self.priority = booking.priority
         self.siteAddress = booking.siteAddress
+        self.helperCount = booking.helperCount ?? 0
+        self.helperNames = booking.helperNames
         self.visitId = booking.visit?.visitId
         self.visitStatus = booking.visit?.status
         self.visitOutcome = booking.visit?.outcome
@@ -282,6 +288,14 @@ final class CachedBooking: Hashable {
 
     /// Templated with a laser: no sizes typed on the phone; the office uploads the laser's file.
     var isLaserVisit: Bool { measuredWith == "laser" && !isInstallVisit }
+
+    /// Who helps on this visit, e.g. "2 helpers (Joe, Sam)"; nil when nobody is booked to help.
+    var helpersText: String? {
+        guard helperCount > 0 else { return nil }
+        let count = helperCount == 1 ? "1 helper" : "\(helperCount) helpers"
+        guard let names = helperNames?.trimmingCharacters(in: .whitespacesAndNewlines), !names.isEmpty else { return count }
+        return "\(count) (\(names))"
+    }
 
     var fullAddress: String {
         [siteAddressLine1, siteCity, siteState, siteZip]
