@@ -6,6 +6,7 @@ import SwiftData
 struct HomeView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var todayBookings: [CachedBooking] = []
     @State private var schedule = ScheduleViewModel()
 
@@ -54,10 +55,20 @@ struct HomeView: View {
             .navigationTitle(greeting)
             .navigationBarTitleDisplayMode(.large)
             .sfBrandBar()
-            .task {
-                // Show what's on the phone straight away, then fetch today's jobs from the server.
+            // Show what's on the phone straight away, then fetch today's jobs from the server. Runs
+            // again once the sign-in has found the tech (just after signing in it hasn't yet, and
+            // there's nothing to fetch) and when the connection comes back.
+            .task(id: FetchKey(staffId: appState.staffId, online: appState.networkMonitor.isConnected)) {
                 loadBookings()
                 await refresh()
+            }
+            // The office may have booked or moved a visit meanwhile: fetch again on coming back to
+            // Home or to the app.
+            .onChange(of: appState.selectedTab) { _, tab in
+                if tab == .home { Task { await refresh() } }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await refresh() } }
             }
             .refreshable {
                 await refresh()
@@ -119,7 +130,7 @@ struct HomeView: View {
     }
 
     private var isDayDone: Bool {
-        !todayBookings.isEmpty && todayBookings.allSatisfy { isDone($0) || $0.status == "cancelled" }
+        !todayBookings.isEmpty && todayBookings.allSatisfy { isDone($0) }
     }
 
     private var totalSqft: Double {
@@ -167,7 +178,7 @@ struct HomeView: View {
 
     /// Everything else today in time order, with finished jobs moved to the end.
     private var otherJobs: [CachedBooking] {
-        let rest = todayBookings.filter { $0.bookingId != heroJob?.bookingId && $0.status != "cancelled" }
+        let rest = todayBookings.filter { $0.bookingId != heroJob?.bookingId }
         return rest.filter { !isDone($0) } + rest.filter { isDone($0) }
     }
 
@@ -184,7 +195,7 @@ struct HomeView: View {
     }
 
     private func isWaiting(_ booking: CachedBooking) -> Bool {
-        booking.visitStatus == nil && booking.status != "completed" && booking.status != "cancelled"
+        booking.visitStatus == nil && booking.status != "completed"
     }
 
     private func loadBookings() {
@@ -196,8 +207,16 @@ struct HomeView: View {
         }
     }
 
-    /// Downloads today's schedule (the same fetch the Schedule tab does) and redraws.
+    /// What Home's first fetch depends on: it runs again when either changes.
+    private struct FetchKey: Equatable {
+        let staffId: UUID?
+        let online: Bool
+    }
+
+    /// Downloads today's schedule (the same fetch the Schedule tab does) and redraws. One at a time:
+    /// opening the app and switching tabs at once doesn't fetch twice.
     private func refresh() async {
+        guard !schedule.isLoading else { return }
         schedule.configure(appState: appState)
         await schedule.loadSchedule(context: modelContext, day: .today)
         loadBookings()

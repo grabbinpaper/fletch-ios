@@ -47,7 +47,7 @@ final class ScheduleViewModel {
 
     var upcomingBookings: [CachedBooking] {
         bookings.filter {
-            $0.status != "completed" && $0.status != "cancelled"
+            $0.status != "completed"
             && $0.visitStatus != "en_route" && $0.visitStatus != "on_site"
             && $0.visitStatus != "completed"
         }
@@ -85,8 +85,9 @@ final class ScheduleViewModel {
                 let remoteBookings = try await Self.fetchBookings(appState: appState, staffId: staffId, date: day.apiString)
                 NSLog("[FieldWork] Decoded %d bookings", remoteBookings.count)
 
-                // Upsert into SwiftData
+                // Upsert into SwiftData, and take off the day's visits the office cancelled or moved away
                 Self.upsertBookings(remoteBookings, in: context)
+                Self.markGoneBookings(day: day, keeping: Set(remoteBookings.map(\.bookingId)), in: context)
                 lastRefreshed = Date()
             } catch {
                 self.error = "Failed to load schedule: \(error)"
@@ -116,13 +117,13 @@ final class ScheduleViewModel {
         bookingsDescriptor(for: .today)
     }
 
-    /// One day's bookings stored on the phone, earliest first.
+    /// One day's bookings stored on the phone, earliest first. Cancelled ones are left out.
     static func bookingsDescriptor(for day: ScheduleDay) -> FetchDescriptor<CachedBooking> {
         let start = day.date
         let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
         return FetchDescriptor<CachedBooking>(
             predicate: #Predicate<CachedBooking> {
-                $0.scheduledDate >= start && $0.scheduledDate < end
+                $0.scheduledDate >= start && $0.scheduledDate < end && $0.status != "cancelled"
             },
             sortBy: [SortDescriptor(\.startDatetime)]
         )
@@ -160,6 +161,20 @@ final class ScheduleViewModel {
             }
         }
 
+        try? context.save()
+    }
+
+    /// The server's list for a day leaves out visits the office cancelled or moved to another tech or
+    /// day; without this they'd stay on the phone for good. They're marked cancelled (so the day's
+    /// lists leave them out) rather than deleted, so a screen that has one open doesn't lose it; a
+    /// visit moved to another of this tech's days comes back with its new date and status when that
+    /// day is fetched. A visit started on this phone keeps its place: the office can't cancel it, and
+    /// its work may still be waiting to upload.
+    static func markGoneBookings(day: ScheduleDay, keeping ids: Set<UUID>, in context: ModelContext) {
+        guard let onPhone = try? context.fetch(bookingsDescriptor(for: day)) else { return }
+        let gone = onPhone.filter { !ids.contains($0.bookingId) && $0.visitId == nil }
+        guard !gone.isEmpty else { return }
+        for booking in gone { booking.status = "cancelled" }
         try? context.save()
     }
 }
