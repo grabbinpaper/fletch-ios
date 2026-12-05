@@ -25,6 +25,15 @@ struct MeasurementTabView: View {
                                 viewModel.saveMeasurement(m, context: modelContext)
                             }
                         },
+                        onSavePiece: { piece in
+                            if let m = measurement { viewModel.savePiece(piece, measurement: m, context: modelContext) }
+                        },
+                        onAddPiece: {
+                            if let m = measurement { viewModel.addPiece(to: m, context: modelContext) }
+                        },
+                        onRemovePiece: { piece in
+                            if let m = measurement { viewModel.removePiece(piece, from: m, context: modelContext) }
+                        },
                         onAddCutout: { data in
                             if let m = measurement {
                                 viewModel.addCutout(data: data, measurement: m, context: modelContext)
@@ -155,6 +164,10 @@ struct SurfaceMeasurementCard: View {
     /// Laser visit: no size, edge, seam or splash fields; fixtures, photos and notes stay.
     var isLaser: Bool = false
     let onSave: () -> Void
+    /// An L, U, peninsula…: a piece was measured, added or taken off.
+    var onSavePiece: (CachedVisitPiece) -> Void = { _ in }
+    var onAddPiece: () -> Void = {}
+    var onRemovePiece: (CachedVisitPiece) -> Void = { _ in }
     let onAddCutout: (CutoutFormData) -> Void
     let onRemoveCutout: (CachedCutout) -> Void
     var onCheckCutout: ((CachedCutout) -> Void)? = nil
@@ -193,7 +206,12 @@ struct SurfaceMeasurementCard: View {
                 VStack(alignment: .leading, spacing: 12) {
                     quotedDimensions
                     if !isLaser {
-                        actualDimensions
+                        if let measurement, measurement.isByPieces {
+                            PiecesSection(measurement: measurement, isReadOnly: isReadOnly,
+                                          onSave: onSavePiece, onAdd: onAddPiece, onRemove: onRemovePiece)
+                        } else {
+                            actualDimensions
+                        }
 
                         Divider()
 
@@ -403,7 +421,11 @@ struct SurfaceMeasurementCard: View {
     @ViewBuilder
     private var collapsedSummary: some View {
         HStack(spacing: 8) {
-            if let l = measurement?.actualLengthIn, let w = measurement?.actualWidthIn {
+            if let measurement, measurement.isByPieces {
+                Text("\(PiecesSection.shapeName(measurement.shape)) · \(measurement.measuredSqft.map { String(format: "%.1f sqft", $0) } ?? "\(measurement.pieces.filter(\.isMeasured).count) of \(measurement.pieces.count) pieces")")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if let l = measurement?.actualLengthIn, let w = measurement?.actualWidthIn {
                 Text("\(formatInchesDisplay(l)) \u{00D7} \(formatInchesDisplay(w))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -425,7 +447,21 @@ struct SurfaceMeasurementCard: View {
 
     @ViewBuilder
     private var quotedDimensions: some View {
-        if let qL = measurement?.quotedLengthIn, let qW = measurement?.quotedWidthIn {
+        if let measurement, measurement.isByPieces {
+            HStack {
+                Text("Quoted:")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(PiecesSection.shapeName(measurement.shape))
+                    .font(.caption.bold())
+                    .foregroundStyle(.secondary)
+                if let sqft = measurement.quotedSqft ?? surface.estimatedSqft {
+                    Text("(\(String(format: "%.1f", sqft)) sqft)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } else if let qL = measurement?.quotedLengthIn, let qW = measurement?.quotedWidthIn {
             HStack {
                 Text("Quoted:")
                     .font(.caption)
@@ -495,6 +531,9 @@ struct SurfaceMeasurementCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            // A keystroke's save can still be dropped (typed 22, saved 2): closing the card saves
+            // exactly what's on screen
+            .onDisappear { if !isReadOnly { commitDimensions() } }
 
             Spacer()
 
@@ -656,5 +695,159 @@ struct SurfaceMeasurementCard: View {
 
     private func skipReasonLabel(for value: String) -> String {
         Self.skipReasons.first { $0.0 == value }?.1 ?? value
+    }
+}
+
+
+// MARK: - Pieces (an L, U, peninsula, angled L or bow front)
+
+/// A shaped surface measured piece by piece: each quoted piece (Leg A, Leg B…) gets its length and
+/// depth, the sq ft adds up the way the quote counted it, and the tech can add a piece when the room
+/// differs from the quote.
+struct PiecesSection: View {
+    let measurement: CachedMeasurement
+    let isReadOnly: Bool
+    let onSave: (CachedVisitPiece) -> Void
+    let onAdd: () -> Void
+    let onRemove: (CachedVisitPiece) -> Void
+
+    static func shapeName(_ shape: String?) -> String {
+        switch shape {
+        case "l": return "L-shape"
+        case "angled": return "Angled L"
+        case "u": return "U-shape"
+        case "peninsula": return "Peninsula"
+        case "bow": return "Bow Front"
+        default: return "Shaped"
+        }
+    }
+
+    /// Same words as the quote form (SURFACE_SHAPES in the web app).
+    private var hint: String? {
+        switch measurement.shape {
+        case "l": return "Length runs along the wall, all the way into the corner. Depth is front to back."
+        case "angled": return "Measure along the wall: each leg from its end to where the angle starts, the angle along its own wall. Depth is front to back."
+        case "u": return "Length runs along the wall: each leg into its corner, the back wall to wall. Depth is front to back."
+        case "peninsula": return "Run: length along the wall. Peninsula: length from the wall out to its end, through the run. Depth is the other way."
+        case "bow": return "Length runs along the straight back. Depth is the deepest point, at the middle of the bow; End depth is at each end."
+        default: return nil
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let hint {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(measurement.orderedPieces, id: \.visitPieceId) { piece in
+                PieceRow(piece: piece, isBow: measurement.shape == "bow", isReadOnly: isReadOnly,
+                         onSave: { onSave(piece) }, onRemove: { onRemove(piece) })
+            }
+            HStack {
+                if !isReadOnly && measurement.shape != "bow" {
+                    Button { onAdd() } label: {
+                        Label("Add a piece", systemImage: "plus")
+                            .font(.subheadline)
+                            .frame(minHeight: 44)
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Sqft")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(measurement.measuredSqft.map { String(format: "%.1f", $0) } ?? "—")
+                        .font(.title3.bold())
+                }
+            }
+        }
+    }
+}
+
+private struct PieceRow: View {
+    let piece: CachedVisitPiece
+    let isBow: Bool
+    let isReadOnly: Bool
+    let onSave: () -> Void
+    let onRemove: () -> Void
+
+    @State private var lengthText = ""
+    @State private var widthText = ""
+    @State private var endDepthText = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(piece.label ?? "Piece")
+                    .font(.subheadline.bold())
+                if piece.isFieldAdded {
+                    StatusBadge(text: "Added on site", color: .sfInfo)
+                } else if piece.isChanged {
+                    StatusBadge(text: "Changed", color: .sfWarning)
+                }
+                Spacer()
+                if piece.isFieldAdded && !isReadOnly {
+                    Button(role: .destructive) { onRemove() } label: {
+                        Image(systemName: "trash")
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Remove this piece")
+                }
+            }
+            if let qL = piece.quotedLengthIn, let qW = piece.quotedWidthIn {
+                Text("Quoted \(formatInchesDisplay(qL)) \u{00D7} \(formatInchesDisplay(qW))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            HStack(spacing: 12) {
+                field("Length", text: $lengthText)
+                field(isBow ? "Depth (middle)" : "Depth", text: $widthText)
+                if isBow { field("End depth", text: $endDepthText) }
+                Spacer()
+            }
+        }
+        .padding(10)
+        .background(Color.sfSurface300.opacity(0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .onAppear {
+            lengthText = piece.actualLengthIn.map { formatValue($0) } ?? ""
+            widthText = piece.actualWidthIn.map { formatValue($0) } ?? ""
+            endDepthText = piece.actualEndDepthIn.map { formatValue($0) } ?? ""
+        }
+        // A keystroke's save can still be dropped; closing the card saves what's on screen
+        .onDisappear { if !isReadOnly { commit() } }
+    }
+
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(title) (in)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            TextField("0", text: text)
+                .keyboardType(.decimalPad)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 90)
+                .disabled(isReadOnly)
+                .onChange(of: text.wrappedValue) { _, new in
+                    // Same as the length × width fields: only rewrite when the filter removed something
+                    let clean = filterNumeric(new)
+                    if clean != new { text.wrappedValue = clean; return }
+                    commit()
+                }
+        }
+    }
+
+    private func commit() {
+        let l = Double(lengthText).flatMap { $0 > 0 ? $0 : nil }
+        let w = Double(widthText).flatMap { $0 > 0 ? $0 : nil }
+        let e = Double(endDepthText).flatMap { $0 > 0 ? $0 : nil }
+        guard l != piece.actualLengthIn || w != piece.actualWidthIn || e != piece.actualEndDepthIn else { return }
+        piece.actualLengthIn = l
+        piece.actualWidthIn = w
+        piece.actualEndDepthIn = e
+        onSave()
     }
 }

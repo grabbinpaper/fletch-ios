@@ -151,6 +151,14 @@ actor SyncEngine {
         case "template_finished":
             let p = try JSONDecoder().decode(VisitIdPayload.self, from: operation.payload)
             try await FieldworkWebAPI.templateFinished(visitId: p.visitId)
+        case "insert_visit_piece":
+            try await syncPieceInsert(operation)
+        case "update_visit_piece":
+            try await syncPieceUpdate(operation)
+        case "delete_visit_piece":
+            let p = try JSONDecoder().decode(VisitPieceDeletePayload.self, from: operation.payload)
+            try await supabase.client.from("visit_surface_piece").delete()
+                .eq("visit_piece_id", value: p.visitPieceId.uuidString).execute()
         case "insert_backsplash_measurement":
             try await syncBacksplashInsert(operation)
         case "delete_backsplash_measurement":
@@ -640,6 +648,32 @@ actor SyncEngine {
     }
 }
 
+extension SyncEngine {
+    /// A piece the tech added to a shaped surface (the quoted ones are made when the visit starts).
+    fileprivate func syncPieceInsert(_ operation: SyncOperation) async throws {
+        let p = try JSONDecoder().decode(VisitPiecePayload.self, from: operation.payload)
+        struct Insert: Encodable {
+            let visit_piece_id: String, visit_id: String, measurement_id: String, label: String?
+            let actual_length_in: Double?, actual_width_in: Double?, actual_end_depth_in: Double?
+            let display_order: Int, is_field_added: Bool
+        }
+        try await supabase.client.from("visit_surface_piece").insert(Insert(
+            visit_piece_id: p.visitPieceId.uuidString, visit_id: p.visitId.uuidString, measurement_id: p.measurementId.uuidString,
+            label: p.label, actual_length_in: p.actualLengthIn, actual_width_in: p.actualWidthIn, actual_end_depth_in: p.actualEndDepthIn,
+            display_order: p.displayOrder, is_field_added: true
+        )).execute()
+    }
+
+    /// The tech's measured size for a piece.
+    fileprivate func syncPieceUpdate(_ operation: SyncOperation) async throws {
+        let p = try JSONDecoder().decode(VisitPiecePayload.self, from: operation.payload)
+        struct Update: Encodable { let label: String?, actual_length_in: Double?, actual_width_in: Double?, actual_end_depth_in: Double? }
+        try await supabase.client.from("visit_surface_piece")
+            .update(Update(label: p.label, actual_length_in: p.actualLengthIn, actual_width_in: p.actualWidthIn, actual_end_depth_in: p.actualEndDepthIn))
+            .eq("visit_piece_id", value: p.visitPieceId.uuidString).execute()
+    }
+}
+
 enum SyncError: LocalizedError {
     case fileNotFound(String)
 
@@ -773,6 +807,21 @@ struct CutoutCheckPayload: Codable {
 
 struct CutoutDeletePayload: Codable {
     let cutoutId: UUID
+}
+
+struct VisitPiecePayload: Codable {
+    let visitPieceId: UUID
+    let visitId: UUID
+    let measurementId: UUID
+    let label: String?
+    let actualLengthIn: Double?
+    let actualWidthIn: Double?
+    let actualEndDepthIn: Double?
+    let displayOrder: Int
+}
+
+struct VisitPieceDeletePayload: Codable {
+    let visitPieceId: UUID
 }
 
 struct VisitIdPayload: Codable {

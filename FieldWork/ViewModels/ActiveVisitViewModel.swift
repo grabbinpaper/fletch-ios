@@ -95,15 +95,12 @@ final class ActiveVisitViewModel {
     }
 
     func saveMeasurement(_ measurement: CachedMeasurement, context: ModelContext) {
-        // Compute derived fields
-        if let l = measurement.actualLengthIn, let w = measurement.actualWidthIn {
-            measurement.actualSqft = (l * w) / 144.0
-        } else {
-            measurement.actualSqft = nil
-        }
+        // Compute derived fields (a shaped surface: from its pieces)
+        measurement.actualSqft = measurement.measuredSqft
 
-        if measurement.status != "skipped" && measurement.isMeasured {
-            measurement.status = "measured"
+        if measurement.status != "skipped" {
+            if measurement.isMeasured { measurement.status = "measured" }
+            else if measurement.status == "measured" { measurement.status = "pending" }
         }
 
         // Local save immediately (crash safety)
@@ -372,6 +369,62 @@ final class ActiveVisitViewModel {
     }
 
     // MARK: - Backsplash Measurements
+
+    /// A piece of a shaped surface was measured: save it on the phone now and send it a moment after
+    /// the tech stops typing; the surface's sq ft and measured state follow.
+    func savePiece(_ piece: CachedVisitPiece, measurement: CachedMeasurement, context: ModelContext) {
+        saveMeasurement(measurement, context: context)
+        let id = piece.visitPieceId
+        debounceTasks[id]?.cancel()
+        debounceTasks[id] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let self, let appState = self.appState else { return }
+            guard let encoded = try? JSONEncoder().encode(Self.piecePayload(piece)) else { return }
+            await appState.syncEngine.queueOperation(
+                type: "update_visit_piece", entityType: "visit_surface_piece", entityId: id.uuidString, payload: encoded, in: context
+            )
+        }
+    }
+
+    /// The room differs from the quote: the tech adds a piece (e.g. a leg the quote didn't have).
+    func addPiece(to measurement: CachedMeasurement, context: ModelContext) {
+        let piece = CachedVisitPiece(
+            visitId: measurement.visitId, measurementId: measurement.measurementId,
+            label: "Added piece \(measurement.pieces.filter(\.isFieldAdded).count + 1)",
+            displayOrder: (measurement.pieces.map(\.displayOrder).max() ?? -1) + 1, isFieldAdded: true
+        )
+        context.insert(piece)
+        measurement.pieces.append(piece)
+        saveMeasurement(measurement, context: context)
+        guard let appState, let encoded = try? JSONEncoder().encode(Self.piecePayload(piece)) else { return }
+        Task {
+            await appState.syncEngine.queueOperation(
+                type: "insert_visit_piece", entityType: "visit_surface_piece", entityId: piece.visitPieceId.uuidString, payload: encoded, in: context
+            )
+        }
+    }
+
+    /// Only a piece the tech added can be taken off; the quoted ones stay to be measured.
+    func removePiece(_ piece: CachedVisitPiece, from measurement: CachedMeasurement, context: ModelContext) {
+        guard piece.isFieldAdded else { return }
+        let id = piece.visitPieceId
+        debounceTasks[id]?.cancel()
+        measurement.pieces.removeAll { $0.visitPieceId == id }
+        context.delete(piece)
+        saveMeasurement(measurement, context: context)
+        guard let appState, let encoded = try? JSONEncoder().encode(VisitPieceDeletePayload(visitPieceId: id)) else { return }
+        Task {
+            await appState.syncEngine.queueOperation(
+                type: "delete_visit_piece", entityType: "visit_surface_piece", entityId: id.uuidString, payload: encoded, in: context
+            )
+        }
+    }
+
+    private static func piecePayload(_ p: CachedVisitPiece) -> VisitPiecePayload {
+        VisitPiecePayload(visitPieceId: p.visitPieceId, visitId: p.visitId, measurementId: p.measurementId, label: p.label,
+                          actualLengthIn: p.actualLengthIn, actualWidthIn: p.actualWidthIn, actualEndDepthIn: p.actualEndDepthIn,
+                          displayOrder: p.displayOrder)
+    }
 
     /// A splash piece's size or finished ends changed: save on the phone now, send it to the
     /// server a moment after the tech stops typing (one update, not one per keystroke).

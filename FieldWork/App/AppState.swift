@@ -46,6 +46,7 @@ final class AppState {
             CachedMeasurement.self,
             CachedCutout.self,
             CachedBacksplashMeasurement.self,
+            CachedVisitPiece.self,
             CachedVisit.self,
             CachedChecklistItem.self,
             CachedPhoto.self,

@@ -432,6 +432,10 @@ struct ScheduleVisitMeasurement: Codable, Identifiable {
     let isFieldAdded: Bool?
     let backsplashMeasurements: [ScheduleBacksplashMeasurement]?
     let cutouts: [ScheduleCutout]?
+    /// An L, U, peninsula, angled L or bow front is measured piece by piece (visit_surface_piece).
+    let shape: String?
+    let cornerCountedTwice: Bool?
+    let pieces: [ScheduleVisitPiece]?
 
     enum CodingKeys: String, CodingKey {
         case measurementId = "measurement_id"
@@ -457,6 +461,38 @@ struct ScheduleVisitMeasurement: Codable, Identifiable {
         case isFieldAdded = "is_field_added"
         case backsplashMeasurements = "backsplash_measurements"
         case cutouts
+        case shape
+        case cornerCountedTwice = "corner_counted_twice"
+        case pieces
+    }
+}
+
+/// One piece of a shaped surface on a template visit: the quoted size (none when sized by sq ft) and the measured one.
+struct ScheduleVisitPiece: Codable {
+    let visitPieceId: UUID
+    let surfacePieceId: UUID?
+    let label: String?
+    let quotedLengthIn: Double?
+    let quotedWidthIn: Double?
+    let quotedEndDepthIn: Double?
+    let actualLengthIn: Double?
+    let actualWidthIn: Double?
+    let actualEndDepthIn: Double?
+    let displayOrder: Int?
+    let isFieldAdded: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case visitPieceId = "visit_piece_id"
+        case surfacePieceId = "surface_piece_id"
+        case label
+        case quotedLengthIn = "quoted_length_in"
+        case quotedWidthIn = "quoted_width_in"
+        case quotedEndDepthIn = "quoted_end_depth_in"
+        case actualLengthIn = "actual_length_in"
+        case actualWidthIn = "actual_width_in"
+        case actualEndDepthIn = "actual_end_depth_in"
+        case displayOrder = "display_order"
+        case isFieldAdded = "is_field_added"
     }
 }
 

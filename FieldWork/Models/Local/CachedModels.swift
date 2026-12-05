@@ -254,7 +254,7 @@ final class CachedBooking: Hashable {
             let existingById = Dictionary(uniqueKeysWithValues: measurements.map { ($0.measurementId, $0) })
             for remote in remoteMeasurements {
                 if let existing = existingById[remote.measurementId] {
-                    existing.update(from: remote)
+                    existing.update(from: remote, visitId: visitId)
                     existing.mergeCutouts(remote.cutouts, visitId: visitId)
                 } else {
                     let m = CachedMeasurement(from: remote, visitId: visitId)
