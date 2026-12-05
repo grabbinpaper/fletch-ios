@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 
 struct ChecklistTabView: View {
     @Bindable var viewModel: ActiveVisitViewModel
     @Environment(\.modelContext) private var modelContext
+    @State private var photoItem: CachedChecklistItem?
 
     var body: some View {
         ScrollView {
@@ -36,12 +38,37 @@ struct ChecklistTabView: View {
                 .padding(.vertical)
             }
         }
+        .checklistPhotoCapture(item: $photoItem) { image, item in
+            viewModel.saveChecklistPhoto(image, item: item, context: modelContext)
+        }
     }
 
     @ViewBuilder
     private func checklistRow(for item: CachedChecklistItem) -> some View {
         let isReadOnly = viewModel.booking.visitStatus == "completed"
+        let isPassFail = !["toggle", "checkbox", "single_select", "text"].contains(item.fieldType)
 
+        VStack(alignment: .leading, spacing: 0) {
+            fieldRow(for: item, isReadOnly: isReadOnly)
+            // The pass/fail row has the chip next to its buttons; every other type gets it underneath
+            if item.requiresPhoto && !isPassFail {
+                photoChip(for: item, isReadOnly: isReadOnly)
+                    .padding(.horizontal)
+                    .padding(.bottom, 10)
+            }
+        }
+    }
+
+    private func photoChip(for item: CachedChecklistItem, isReadOnly: Bool) -> some View {
+        ChecklistPhotoChip(
+            photoCount: viewModel.checklistPhotoCount(item),
+            isRequired: item.requiresPhoto,
+            onTap: { if !isReadOnly { photoItem = item } }
+        )
+    }
+
+    @ViewBuilder
+    private func fieldRow(for item: CachedChecklistItem, isReadOnly: Bool) -> some View {
         switch item.fieldType {
         case "toggle", "checkbox":
             ChecklistToggleRow(
@@ -104,18 +131,8 @@ struct ChecklistTabView: View {
                         context: modelContext
                     )
                 },
-                photoChip: item.requiresPhoto ? AnyView(
-                    ChecklistPhotoChip(
-                        photoCount: item.photoCount,
-                        isRequired: item.requiresPhoto,
-                        onTap: {
-                            viewModel.selectedTab = .photos
-                        }
-                    )
-                ) : nil,
-                onTakePhoto: {
-                    viewModel.selectedTab = .photos
-                }
+                photoChip: item.requiresPhoto ? AnyView(photoChip(for: item, isReadOnly: isReadOnly)) : nil,
+                onTakePhoto: isReadOnly ? nil : { photoItem = item }
             )
         }
     }
@@ -294,5 +311,51 @@ struct ChecklistTextRow: View {
         .onAppear {
             text = item.responseValue ?? ""
         }
+    }
+}
+
+// MARK: - Photo for a checklist item
+
+/// Opens the camera for the checklist item set in `item`, and hands back the photo with its item.
+/// Only the iOS Simulator (no camera) picks from the photo library instead, so on a phone the
+/// photo is always taken on site.
+struct ChecklistPhotoCapture: ViewModifier {
+    @Binding var item: CachedChecklistItem?
+    let onImage: (UIImage, CachedChecklistItem) -> Void
+
+    @State private var target: CachedChecklistItem?
+    @State private var showPicker = false
+    @State private var pick: PhotosPickerItem?
+
+    func body(content: Content) -> some View {
+        #if targetEnvironment(simulator)
+        content
+            .photosPicker(isPresented: $showPicker, selection: $pick, matching: .images)
+            .onChange(of: item) {
+                if let item { target = item; showPicker = true }
+            }
+            .onChange(of: showPicker) {
+                if !showPicker { item = nil }
+            }
+            .onChange(of: pick) {
+                guard let picked = pick, let target else { return }
+                Task {
+                    if let data = try? await picked.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        await MainActor.run { onImage(image, target) }
+                    }
+                    await MainActor.run { pick = nil }
+                }
+            }
+        #else
+        content.sheet(item: $item) { target in
+            CameraView { onImage($0, target) }
+        }
+        #endif
+    }
+}
+
+extension View {
+    func checklistPhotoCapture(item: Binding<CachedChecklistItem?>, onImage: @escaping (UIImage, CachedChecklistItem) -> Void) -> some View {
+        modifier(ChecklistPhotoCapture(item: item, onImage: onImage))
     }
 }

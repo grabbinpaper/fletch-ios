@@ -4,6 +4,7 @@ import SwiftData
 struct InstallChecklistTabView: View {
     @Bindable var viewModel: ActiveInstallViewModel
     @Environment(\.modelContext) private var modelContext
+    @State private var photoItem: CachedChecklistItem?
 
     var body: some View {
         ScrollView {
@@ -36,12 +37,37 @@ struct InstallChecklistTabView: View {
                 .padding(.vertical)
             }
         }
+        .checklistPhotoCapture(item: $photoItem) { image, item in
+            viewModel.saveChecklistPhoto(image, item: item, context: modelContext)
+        }
     }
 
     @ViewBuilder
     private func checklistRow(for item: CachedChecklistItem) -> some View {
         let isReadOnly = viewModel.booking.visitStatus == "completed"
+        let isPassFail = !["toggle", "checkbox", "single_select", "text"].contains(item.fieldType)
 
+        VStack(alignment: .leading, spacing: 0) {
+            fieldRow(for: item, isReadOnly: isReadOnly)
+            // The pass/fail row has the chip next to its buttons; every other type gets it underneath
+            if item.requiresPhoto && !isPassFail {
+                photoChip(for: item, isReadOnly: isReadOnly)
+                    .padding(.horizontal)
+                    .padding(.bottom, 10)
+            }
+        }
+    }
+
+    private func photoChip(for item: CachedChecklistItem, isReadOnly: Bool) -> some View {
+        ChecklistPhotoChip(
+            photoCount: viewModel.checklistPhotoCount(item),
+            isRequired: item.requiresPhoto,
+            onTap: { if !isReadOnly { photoItem = item } }
+        )
+    }
+
+    @ViewBuilder
+    private func fieldRow(for item: CachedChecklistItem, isReadOnly: Bool) -> some View {
         switch item.fieldType {
         case "toggle", "checkbox":
             ChecklistToggleRow(
@@ -104,18 +130,8 @@ struct InstallChecklistTabView: View {
                         context: modelContext
                     )
                 },
-                photoChip: item.requiresPhoto ? AnyView(
-                    ChecklistPhotoChip(
-                        photoCount: item.photoCount,
-                        isRequired: item.requiresPhoto,
-                        onTap: {
-                            viewModel.selectedTab = .photos
-                        }
-                    )
-                ) : nil,
-                onTakePhoto: {
-                    viewModel.selectedTab = .photos
-                }
+                photoChip: item.requiresPhoto ? AnyView(photoChip(for: item, isReadOnly: isReadOnly)) : nil,
+                onTakePhoto: isReadOnly ? nil : { photoItem = item }
             )
         }
     }

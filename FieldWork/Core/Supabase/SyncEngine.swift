@@ -294,6 +294,7 @@ actor SyncEngine {
                 let site_condition_key: String?
                 let category: String
                 let cutout_id: String?
+                let checklist_item_id: String?
             }
 
             try await supabase.client
@@ -314,7 +315,8 @@ actor SyncEngine {
                     has_annotations: payload.hasAnnotations,
                     site_condition_key: payload.siteConditionKey,
                     category: payload.category,
-                    cutout_id: payload.cutoutId?.uuidString
+                    cutout_id: payload.cutoutId?.uuidString,
+                    checklist_item_id: payload.checklistItemId?.uuidString
                 ))
                 .execute()
         }
@@ -343,7 +345,6 @@ actor SyncEngine {
             let checked_at: String?
             let checked_by: String?
             let response_value: String?
-            let photo_count: Int?
         }
 
         try await supabase.client
@@ -353,8 +354,7 @@ actor SyncEngine {
                 notes: payload.notes,
                 checked_at: payload.checkedAt?.ISO8601Format(),
                 checked_by: payload.checkedBy?.uuidString,
-                response_value: payload.responseValue,
-                photo_count: payload.photoCount
+                response_value: payload.responseValue
             ))
             .eq("visit_checklist_item_id", value: payload.itemId.uuidString)
             .execute()
@@ -680,6 +680,8 @@ struct PhotoUploadPayload: Codable {
     /// Evidence for a quoted sink (category "sink_label" / "faucet"). Optional so uploads queued by
     /// an older build still decode.
     var cutoutId: UUID? = nil
+    /// Taken for a checklist item marked Photo. Optional for the same reason.
+    var checklistItemId: UUID? = nil
 }
 
 struct ChecklistItemPayload: Codable {
@@ -689,7 +691,6 @@ struct ChecklistItemPayload: Codable {
     let checkedAt: Date?
     let checkedBy: UUID?
     let responseValue: String?
-    let photoCount: Int?
 }
 
 struct SignatureUploadPayload: Codable {

@@ -579,86 +579,30 @@ final class ActiveVisitViewModel {
         siteConditionKey: String? = nil,
         category: String = "general",
         cutoutId: UUID? = nil,
+        checklistItemId: UUID? = nil,
         context: ModelContext
     ) {
         guard let appState, let jobId = booking.jobId else { return }
-
-        let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let fileId = UUID().uuidString
-        let fileName = "\(fileId).jpg"
-        let thumbName = "\(fileId)_thumb.jpg"
-        let fileURL = documentsURL.appendingPathComponent(fileName)
-        let thumbURL = documentsURL.appendingPathComponent(thumbName)
-
-        // Compress image (1200px longest edge, 72% quality → ~150-300KB)
-        guard let compressedData = ImageProcessor.compress(image) else { return }
-        try? compressedData.write(to: fileURL)
-
-        // Generate thumbnail (200px square → ~10-20KB)
-        var thumbPath: String?
-        if let thumbData = ImageProcessor.generateThumbnail(image) {
-            try? thumbData.write(to: thumbURL)
-            thumbPath = thumbURL.path
+        if let photo = VisitPhotoSaver.save(
+            image: image, annotationData: annotationData, jobId: jobId, visitId: booking.visitId,
+            surfaceId: surfaceId, caption: caption, siteConditionKey: siteConditionKey, category: category,
+            cutoutId: cutoutId, checklistItemId: checklistItemId, appState: appState, context: context
+        ) {
+            photos.append(photo)
         }
+    }
 
-        let hasAnnotations = annotationData != nil
+    /// The photo for a checklist item marked Photo: straight from the camera, tied to the item, so
+    /// finishing the visit can check it was taken.
+    func saveChecklistPhoto(_ image: UIImage, item: CachedChecklistItem, context: ModelContext) {
+        savePhoto(image: image, annotationData: nil, caption: item.label,
+                  category: "checklist", checklistItemId: item.itemId, context: context)
+    }
 
-        let photo = CachedPhoto(
-            localFilePath: fileURL.path,
-            thumbnailPath: thumbPath,
-            jobId: jobId,
-            visitId: booking.visitId,
-            surfaceId: surfaceId,
-            caption: caption,
-            latitude: appState.locationManager.latitude,
-            longitude: appState.locationManager.longitude,
-            hasAnnotations: hasAnnotations,
-            annotationData: annotationData,
-            siteConditionKey: siteConditionKey,
-            category: category
-        )
-        photo.cutoutId = cutoutId
-        context.insert(photo)
-        photos.append(photo)
-        try? context.save()
-
-        // Queue upload
-        let orgId = appState.organizationId?.uuidString ?? "unknown"
-        let storagePath = "\(orgId)/\(jobId.uuidString)/\(fileName)"
-        let thumbStoragePath = thumbPath != nil ? "\(orgId)/\(jobId.uuidString)/thumbs/\(thumbName)" : nil
-
-        let payload = PhotoUploadPayload(
-            localFilePath: fileURL.path,
-            storagePath: storagePath,
-            fileName: fileName,
-            mimeType: "image/jpeg",
-            fileSizeBytes: compressedData.count,
-            organizationId: appState.organizationId ?? UUID(),
-            jobId: jobId,
-            visitId: booking.visitId,
-            surfaceId: surfaceId,
-            uploadedBy: appState.staffId ?? UUID(),
-            caption: caption,
-            latitude: appState.locationManager.latitude,
-            longitude: appState.locationManager.longitude,
-            thumbnailLocalPath: thumbPath,
-            thumbnailStoragePath: thumbStoragePath,
-            hasAnnotations: hasAnnotations,
-            siteConditionKey: siteConditionKey,
-            category: category,
-            cutoutId: cutoutId
-        )
-        if let data = try? JSONEncoder().encode(payload) {
-            Task {
-                await appState.syncEngine.queueOperation(
-                    type: "upload_photo",
-                    entityType: "photo",
-                    entityId: photo.localId.uuidString,
-                    payload: data,
-                    in: context
-                )
-            }
-        }
+    /// Photos taken for the item: the office's count (from the photos it has) or the ones on this
+    /// phone not uploaded yet, whichever is more.
+    func checklistPhotoCount(_ item: CachedChecklistItem) -> Int {
+        max(item.photoCount, photos.filter { $0.checklistItemId == item.itemId }.count)
     }
 
     // MARK: - Site Photo Tagging
@@ -733,8 +677,7 @@ final class ActiveVisitViewModel {
             notes: item.notes,
             checkedAt: Date(),
             checkedBy: appState.staffId,
-            responseValue: item.responseValue,
-            photoCount: item.photoCount
+            responseValue: item.responseValue
         )
         if let data = try? JSONEncoder().encode(payload) {
             Task {

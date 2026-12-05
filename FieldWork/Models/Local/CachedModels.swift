@@ -467,13 +467,25 @@ final class CachedChecklistItem {
         self.photoCount = item.photoCount ?? 0
     }
 
+    /// What the office owns; the tech's answer (status, notes, response) stays as the phone has it.
+    func refreshFromOffice(_ item: ChecklistItemResponse) {
+        label = item.label
+        displayOrder = item.displayOrder
+        section = item.section
+        fieldType = item.fieldType ?? "pass_fail"
+        requiresPhoto = item.requiresPhoto ?? false
+        photoCount = item.photoCount ?? 0
+    }
+
 }
 
 // MARK: - Checklist loading (template and install visits)
 
 extension CachedChecklistItem {
     /// This visit's checklist items. Online: fetched from the server; items the phone already has
-    /// keep their local answers (changes are queued to sync). Offline or on error: the phone's copy.
+    /// keep their local answers (changes are queued to sync) and take what the office decides (the
+    /// wording, order, Photo, and how many photos it has for the item). Offline or on error: the
+    /// phone's copy.
     @MainActor
     static func load(visitId: UUID, appState: AppState, context: ModelContext) async -> [CachedChecklistItem] {
         if appState.networkMonitor.isConnected {
@@ -500,8 +512,12 @@ extension CachedChecklistItem {
                     let have = Dictionary(
                         cached(visitId: visitId, context: context).map { ($0.itemId, $0) },
                         uniquingKeysWith: { a, _ in a })
-                    for item in items where have[item.visitChecklistItemId] == nil {
-                        context.insert(CachedChecklistItem(from: item, visitId: visitId))
+                    for item in items {
+                        if let mine = have[item.visitChecklistItemId] {
+                            mine.refreshFromOffice(item)
+                        } else {
+                            context.insert(CachedChecklistItem(from: item, visitId: visitId))
+                        }
                     }
                     try? context.save()
                 }
@@ -554,6 +570,8 @@ final class CachedPhoto {
     var category: String = "general"
     /// Evidence for a quoted sink (category "sink_label" / "faucet").
     var cutoutId: UUID?
+    /// Taken for a checklist item marked Photo.
+    var checklistItemId: UUID?
 
     init(
         localFilePath: String,
