@@ -59,6 +59,12 @@ struct ScheduleJobRow: View {
                     .foregroundStyle(.sfInkMuted)
                     .lineLimit(1)
             }
+            if let lot = booking.lotText {
+                Text(lot)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.sfInk)
+                    .lineLimit(1)
+            }
 
             // Salesperson + surface count
             HStack(spacing: 12) {

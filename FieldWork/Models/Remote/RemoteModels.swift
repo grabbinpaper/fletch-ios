@@ -172,6 +172,9 @@ struct ScheduleJob: Codable {
     let siteCity: String?
     let siteState: String?
     let siteZip: String?
+    /// New builds: the lot ("14") and the project, i.e. the builder's subdivision ("Willow Creek")
+    let siteLotNumber: String?
+    let projectName: String?
     let siteLatitude: Double?
     let siteLongitude: Double?
     let siteContactName: String?
@@ -197,6 +200,8 @@ struct ScheduleJob: Codable {
         case siteCity = "site_city"
         case siteState = "site_state"
         case siteZip = "site_zip"
+        case siteLotNumber = "site_lot_number"
+        case projectName = "project_name"
         case siteLatitude = "site_latitude"
         case siteLongitude = "site_longitude"
         case siteContactName = "site_contact_name"

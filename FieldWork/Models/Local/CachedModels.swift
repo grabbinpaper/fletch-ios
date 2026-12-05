@@ -68,6 +68,9 @@ final class CachedBooking: Hashable {
     var siteCity: String?
     var siteState: String?
     var siteZip: String?
+    /// New builds: the lot and the builder's subdivision (the job's project); see lotText
+    var siteLotNumber: String?
+    var projectName: String?
     var siteContactName: String?
     var siteContactPhone: String?
     var siteAccessNotes: String?
@@ -143,6 +146,8 @@ final class CachedBooking: Hashable {
         self.siteCity = booking.job?.siteCity
         self.siteState = booking.job?.siteState
         self.siteZip = booking.job?.siteZip
+        self.siteLotNumber = booking.job?.siteLotNumber
+        self.projectName = booking.job?.projectName
         self.siteContactName = booking.job?.siteContactName
         self.siteContactPhone = booking.job?.siteContactPhone
         self.siteAccessNotes = booking.job?.siteAccessNotes
@@ -227,6 +232,15 @@ final class CachedBooking: Hashable {
         self.moreInstallDays = booking.service.moreInstallDays ?? false
         self.measuredWith = booking.service.measuredWith
         self.jobStatus = booking.job?.status ?? self.jobStatus
+        // Where to go: the office may fix the address or add the lot after the visit reached the phone
+        if let job = booking.job {
+            self.siteAddressLine1 = job.siteAddressLine1
+            self.siteCity = job.siteCity
+            self.siteState = job.siteState
+            self.siteZip = job.siteZip
+            self.siteLotNumber = job.siteLotNumber
+            self.projectName = job.projectName
+        }
         self.signatureRequired = booking.signatureRequired
         self.signatureCaptured = booking.visit?.signatureCaptured ?? false
         // Surfaces: refresh what an earlier install day left on each one, and add any this booking
@@ -295,6 +309,16 @@ final class CachedBooking: Hashable {
         let count = helperCount == 1 ? "1 helper" : "\(helperCount) helpers"
         guard let names = helperNames?.trimmingCharacters(in: .whitespacesAndNewlines), !names.isEmpty else { return count }
         return "\(count) (\(names))"
+    }
+
+    /// A new build's lot and subdivision, e.g. "Lot 14 · Willow Creek" (the web's lotLabel rule:
+    /// "Lot" is added unless what was typed already says it); nil when the job has no lot.
+    var lotText: String? {
+        let lot = (siteLotNumber ?? "").trimmingCharacters(in: .whitespaces)
+        guard !lot.isEmpty else { return nil }
+        let label = lot.lowercased().hasPrefix("lot") ? lot : "Lot \(lot)"
+        let project = (projectName ?? "").trimmingCharacters(in: .whitespaces)
+        return project.isEmpty ? label : "\(label) · \(project)"
     }
 
     var fullAddress: String {

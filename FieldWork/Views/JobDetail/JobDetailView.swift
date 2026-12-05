@@ -179,8 +179,16 @@ struct JobDetailView: View {
     private var siteCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(viewModel.booking.fullAddress)
-                    .font(.subheadline)
+                VStack(alignment: .leading, spacing: 2) {
+                    if !viewModel.booking.fullAddress.isEmpty {
+                        Text(viewModel.booking.fullAddress)
+                            .font(.subheadline)
+                    }
+                    if let lot = viewModel.booking.lotText {
+                        Text(lot)
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
                 Spacer()
                 Button { viewModel.openInMaps() } label: {
                     Image(systemName: "arrow.triangle.turn.up.right.circle.fill")

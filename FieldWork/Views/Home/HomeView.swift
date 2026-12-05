@@ -322,6 +322,12 @@ struct HomeView: View {
                         .font(.body)
                         .foregroundStyle(Color.sfInkMuted)
                 }
+                // New builds often have no street address yet: the lot is how the tech finds it
+                if let lot = booking.lotText {
+                    Text(lot)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.sfInk)
+                }
                 jobTags(booking)
                     .padding(.top, 4)
             }
