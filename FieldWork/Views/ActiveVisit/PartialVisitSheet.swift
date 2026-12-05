@@ -38,27 +38,7 @@ struct PartialVisitSheet: View {
                     .background(Color.sfWarning.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
 
-                    // Blockers section
-                    if !viewModel.completionBlockers.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("Requirements Not Met", systemImage: "exclamationmark.triangle.fill")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.sfDanger)
-
-                            ForEach(viewModel.completionBlockers) { blocker in
-                                HStack(alignment: .top, spacing: 8) {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(.sfDanger)
-                                    Text(blocker.message)
-                                        .font(.caption)
-                                }
-                            }
-                        }
-                        .padding()
-                        .background(Color.sfDanger.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
+                    CompletionBlockersBox(viewModel: viewModel)
 
                     // Surface status list
                     ForEach(viewModel.booking.measurements, id: \.measurementId) { measurement in

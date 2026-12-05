@@ -22,39 +22,7 @@ struct CompletionView: View {
                         }
                     }
 
-                    // Blockers section
-                    if !viewModel.completionBlockers.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("Requirements Not Met", systemImage: "exclamationmark.triangle.fill")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.sfDanger)
-
-                            ForEach(viewModel.completionBlockers) { blocker in
-                                HStack(alignment: .top, spacing: 8) {
-                                    Image(systemName: blockerIcon(for: blocker.ruleType))
-                                        .font(.caption)
-                                        .foregroundStyle(.sfDanger)
-                                        .frame(width: 16)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(blocker.message)
-                                            .font(.caption)
-                                        if !blocker.targetLabel.isEmpty {
-                                            Text(blocker.targetLabel)
-                                                .font(.caption2)
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .padding()
-                        .background(Color.sfDanger.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(.sfDanger.opacity(0.3), lineWidth: 1)
-                        )
-                    }
+                    CompletionBlockersBox(viewModel: viewModel)
 
                     // Measurements summary
                     summarySection(
@@ -196,15 +164,6 @@ struct CompletionView: View {
         viewModel.completionBlockers.contains { $0.ruleType == ruleType }
     }
 
-    private func blockerIcon(for ruleType: String) -> String {
-        switch ruleType {
-        case "photo_per_surface", "photo_site": return "camera"
-        case "surface_dimensions", "backsplash_dimensions": return "ruler"
-        case "checklist_complete": return "checklist"
-        case "no_blocking_issues": return "exclamationmark.octagon"
-        default: return "xmark.circle"
-        }
-    }
 
     @ViewBuilder
     private func summarySection<Content: View>(
@@ -239,5 +198,71 @@ struct CompletionView: View {
             return "\(Int(value))\""
         }
         return String(format: "%.1f\"", value)
+    }
+}
+
+
+/// What the server says is still missing before a template visit can be finished, with Check again
+/// (it sends what's waiting on the phone first, so a photo just taken counts). Both completion sheets.
+struct CompletionBlockersBox: View {
+    let viewModel: ActiveVisitViewModel
+
+    var body: some View {
+        if !viewModel.completionBlockers.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Requirements Not Met", systemImage: "exclamationmark.triangle.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.sfDanger)
+
+                ForEach(viewModel.completionBlockers) { blocker in
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: blockerIcon(for: blocker.ruleType))
+                            .font(.caption)
+                            .foregroundStyle(.sfDanger)
+                            .frame(width: 16)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(blocker.message)
+                                .font(.subheadline)
+                            if !blocker.targetLabel.isEmpty {
+                                Text(blocker.targetLabel)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+
+                Button {
+                    Task { await viewModel.validateCompletion() }
+                } label: {
+                    if viewModel.isValidating {
+                        HStack(spacing: 6) { ProgressView(); Text("Checking…") }
+                    } else {
+                        Label("Check again", systemImage: "arrow.clockwise")
+                    }
+                }
+                .font(.subheadline.bold())
+                .frame(minHeight: 44)
+                .disabled(viewModel.isValidating)
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.sfDanger.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(.sfDanger.opacity(0.3), lineWidth: 1)
+            )
+        }
+    }
+
+    private func blockerIcon(for ruleType: String) -> String {
+        switch ruleType {
+        case "photo_per_surface", "photo_site": return "camera"
+        case "surface_dimensions", "backsplash_dimensions": return "ruler"
+        case "checklist_complete": return "checklist"
+        case "no_blocking_issues": return "exclamationmark.octagon"
+        default: return "xmark.circle"
+        }
     }
 }

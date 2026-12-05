@@ -105,6 +105,18 @@ actor SyncEngine {
         }
     }
 
+    /// Send everything queued now and wait for it, up to `timeout` seconds. Returns how many are
+    /// still waiting (0 = all sent): offline, or the server kept refusing one for now.
+    func sendAll(timeout: Double) async -> Int {
+        let deadline = Date().addingTimeInterval(timeout)
+        while true {
+            if !isProcessing { await processPendingOperations() }
+            let left = await pendingCount
+            if (left == 0 && !isProcessing) || !networkMonitor.isConnected || Date() >= deadline { return left }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+    }
+
     var pendingCount: Int {
         get async {
             let context = ModelContext(modelContainer)

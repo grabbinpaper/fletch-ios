@@ -69,8 +69,37 @@ final class ActiveVisitViewModel {
 
     // MARK: - Measurements
 
-    /// Debounce tasks keyed by measurement ID — cancel + restart on each input
+    /// Saves waiting a moment for the tech to stop typing, keyed by what they save (a measurement,
+    /// piece or splash): cancel + restart on each input. The work is kept so Complete can send it
+    /// straight away (`sendWaitingSaves`) instead of checking the server before it arrives.
     private var debounceTasks: [UUID: Task<Void, Never>] = [:]
+    private var debounceWork: [UUID: @MainActor () async -> Void] = [:]
+
+    private func debounce(_ id: UUID, after seconds: Double, _ work: @escaping @MainActor () async -> Void) {
+        debounceTasks[id]?.cancel()
+        debounceWork[id] = work
+        debounceTasks[id] = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self, let work = self.debounceWork.removeValue(forKey: id) else { return }
+            self.debounceTasks[id] = nil
+            await work()
+        }
+    }
+
+    private func cancelDebounce(_ id: UUID) {
+        debounceTasks.removeValue(forKey: id)?.cancel()
+        debounceWork[id] = nil
+    }
+
+    /// Send every save still waiting for the tech to stop typing.
+    @MainActor
+    private func sendWaitingSaves() async {
+        let work = debounceWork
+        debounceWork = [:]
+        debounceTasks.values.forEach { $0.cancel() }
+        debounceTasks = [:]
+        for w in work.values { await w() }
+    }
 
     var measurementProgress: Double {
         let ms = booking.measurements
@@ -375,10 +404,8 @@ final class ActiveVisitViewModel {
     func savePiece(_ piece: CachedVisitPiece, measurement: CachedMeasurement, context: ModelContext) {
         saveMeasurement(measurement, context: context)
         let id = piece.visitPieceId
-        debounceTasks[id]?.cancel()
-        debounceTasks[id] = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled, let self, let appState = self.appState else { return }
+        debounce(id, after: 1) { [weak self] in
+            guard let self, let appState = self.appState else { return }
             guard let encoded = try? JSONEncoder().encode(Self.piecePayload(piece)) else { return }
             await appState.syncEngine.queueOperation(
                 type: "update_visit_piece", entityType: "visit_surface_piece", entityId: id.uuidString, payload: encoded, in: context
@@ -408,7 +435,7 @@ final class ActiveVisitViewModel {
     func removePiece(_ piece: CachedVisitPiece, from measurement: CachedMeasurement, context: ModelContext) {
         guard piece.isFieldAdded else { return }
         let id = piece.visitPieceId
-        debounceTasks[id]?.cancel()
+        cancelDebounce(id)
         measurement.pieces.removeAll { $0.visitPieceId == id }
         context.delete(piece)
         saveMeasurement(measurement, context: context)
@@ -433,10 +460,8 @@ final class ActiveVisitViewModel {
         markDraftDirty(context: context)
 
         let id = bm.backsplashMeasurementId
-        debounceTasks[id]?.cancel()
-        debounceTasks[id] = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            guard !Task.isCancelled, let self, let appState = self.appState else { return }
+        debounce(id, after: 1) { [weak self] in
+            guard let self, let appState = self.appState else { return }
             let payload = BacksplashUpdatePayload(
                 backsplashMeasurementId: bm.backsplashMeasurementId,
                 actualHeightIn: bm.actualHeightIn,
@@ -550,12 +575,8 @@ final class ActiveVisitViewModel {
     }
 
     private func scheduleMeasurementSync(measurement: CachedMeasurement, context: ModelContext) {
-        let id = measurement.measurementId
-        debounceTasks[id]?.cancel()
-        debounceTasks[id] = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2))
-            guard !Task.isCancelled else { return }
-            await self?.syncMeasurement(measurement: measurement, context: context)
+        debounce(measurement.measurementId, after: 2) { [weak self] in
+            self?.syncMeasurement(measurement: measurement, context: context)
         }
     }
 
@@ -814,6 +835,11 @@ final class ActiveVisitViewModel {
         isValidating = true
         error = nil
 
+        // The server can only see what has reached it: send what's waiting on the phone first (sizes
+        // still typing, photos, checklist answers), or it lists what the tech already did as missing.
+        await sendWaitingSaves()
+        let notSent = await appState.syncEngine.sendAll(timeout: 15)
+
         do {
             let response: ValidateVisitCompletionResponse = try await appState.supabaseManager.client
                 .rpc("validate_visit_completion", params: ["p_visit_id": visitId.uuidString])
@@ -823,6 +849,11 @@ final class ActiveVisitViewModel {
             completionBlockers = response.blockers
             skippedSurfaceInfo = response.skippedSurfaces
             requiresSignature = response.requiresSignature
+            if notSent > 0 {
+                self.error = notSent == 1
+                    ? "1 change hasn't uploaded yet (no connection?), so the list below may be out of date. Check again once you have signal."
+                    : "\(notSent) changes haven't uploaded yet (no connection?), so the list below may be out of date. Check again once you have signal."
+            }
         } catch {
             // Don't pretend everything is fine: say the check failed. The server checks
             // again when the visit is completed, so nothing incomplete can slip through.
