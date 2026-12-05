@@ -834,6 +834,16 @@ final class ActiveVisitViewModel {
                 }
             }
             try? context.save()
+            // The office checks measured vs priced sq ft and moves the job on (queued, so it retries without signal)
+            if let encoded = try? JSONEncoder().encode(VisitIdPayload(visitId: visitId)) {
+                await appState.syncEngine.queueOperation(
+                    type: "template_finished",
+                    entityType: "field_service_visit",
+                    entityId: visitId.uuidString,
+                    payload: encoded,
+                    in: context
+                )
+            }
         } catch {
             self.error = "Failed to complete visit: \(error.localizedDescription)"
         }

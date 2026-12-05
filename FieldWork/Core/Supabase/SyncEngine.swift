@@ -148,6 +148,9 @@ actor SyncEngine {
         case "record_sink_on_site":
             let p = try JSONDecoder().decode(CutoutDeletePayload.self, from: operation.payload)
             try await FieldworkWebAPI.recordSink(cutoutId: p.cutoutId)
+        case "template_finished":
+            let p = try JSONDecoder().decode(VisitIdPayload.self, from: operation.payload)
+            try await FieldworkWebAPI.templateFinished(visitId: p.visitId)
         case "insert_backsplash_measurement":
             try await syncBacksplashInsert(operation)
         case "delete_backsplash_measurement":
@@ -770,6 +773,10 @@ struct CutoutCheckPayload: Codable {
 
 struct CutoutDeletePayload: Codable {
     let cutoutId: UUID
+}
+
+struct VisitIdPayload: Codable {
+    let visitId: UUID
 }
 
 struct BacksplashInsertPayload: Codable {

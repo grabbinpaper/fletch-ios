@@ -100,6 +100,16 @@ enum FieldworkWebAPI {
         _ = try await send(request, failure: "Couldn't send the sink to the office")
     }
 
+    /// After a template visit is finished: the office compares the measured sq ft with what was priced
+    /// (the over/under rule) and moves the job on. Safe to repeat.
+    static func templateFinished(visitId: UUID) async throws {
+        var request = try await authorized("api/fieldwork/template-finished")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["visitId": visitId.uuidString])
+        _ = try await send(request, failure: "Couldn't tell the office the template is done")
+    }
+
     /// The shop's sinks and faucets.
     static func fixtures() async throws -> Data {
         try await send(authorized("api/fieldwork/fixtures"), failure: "Couldn't load the shop's sinks")
