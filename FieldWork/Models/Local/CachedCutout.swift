@@ -40,6 +40,8 @@ final class CachedCutout {
     var faucetProductId: UUID?
     var faucetSuppliedBy: String?
     var faucetHoleSpacing: Double?
+    /// The sink base cabinet's width the tech recorded (nil = not recorded).
+    var cabinetWidth: Double?
     var sheetResult: String?
     /// Evidence photo categories the office already has ("sink_label", "faucet").
     var serverPhotoCategories: [String] = []
@@ -102,7 +104,8 @@ final class CachedCutout {
                   measuredDepth: measuredCutoutDepth, faucetMake: faucetMake, faucetModel: faucetModel,
                   faucetHoles: faucetHoles, holes: holes, sinkOnSite: sinkOnSite, faucetOnSite: faucetOnSite,
                   sinkPicked: sinkPicked, sinkProductId: sinkProductId, sinkSuppliedBy: sinkSuppliedBy,
-                  faucetProductId: faucetProductId, faucetSuppliedBy: faucetSuppliedBy, faucetSpacing: faucetHoleSpacing)
+                  faucetProductId: faucetProductId, faucetSuppliedBy: faucetSuppliedBy, faucetSpacing: faucetHoleSpacing,
+                  cabinetWidth: cabinetWidth)
     }
 
     /// Fills in a quoted sink from the schedule (the server's copy).
@@ -135,6 +138,7 @@ final class CachedCutout {
         faucetProductId = remote.faucetProductId
         faucetSuppliedBy = remote.faucetSuppliedBy
         faucetHoleSpacing = remote.faucetHoleSpacing
+        cabinetWidth = remote.cabinetWidth
         sheetResult = remote.sheetResult
     }
 

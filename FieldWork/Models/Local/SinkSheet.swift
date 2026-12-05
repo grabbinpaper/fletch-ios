@@ -62,9 +62,17 @@ struct QuotedSinkSheet: Codable {
     var holes: [SheetHole]?
     let note: String?
     let cutoutTolerance: Double?
+    /// The sink base cabinet's width, when the office knew it.
+    let cabinetWidth: Double?
+    /// The sheet's sink, from the shop's product list (for the cabinet check).
+    let sinkMinBaseCabinet: Double?
+    let sinkOutsideWidth: Double?
 
     enum CodingKeys: String, CodingKey {
         case version, extras, holes, note
+        case cabinetWidth = "cabinet_width"
+        case sinkMinBaseCabinet = "sink_min_base_cabinet"
+        case sinkOutsideWidth = "sink_outside_width"
         case sinkProductId = "sink_product_id"
         case faucetProductId = "faucet_product_id"
         case sinkName = "sink_name"
@@ -143,6 +151,8 @@ struct SinkCheck: Equatable {
     var faucetProductId: UUID? = nil
     var faucetSuppliedBy: String? = nil
     var faucetSpacing: Double? = nil
+    /// The sink base cabinet's width, inches (from the sheet, or what the tech found).
+    var cabinetWidth: Double? = nil
 
     private static func norm(_ parts: String?...) -> String {
         parts.compactMap { $0 }.joined().lowercased().filter { $0.isLetter || $0.isNumber }
@@ -153,7 +163,7 @@ struct SinkCheck: Equatable {
     }
 
     /// What differs from the sheet — the same keys and rules as the database: sink, mount, cutout,
-    /// faucet, faucet_holes, holes. Something the sheet didn't say isn't a difference.
+    /// faucet, faucet_holes, holes, cabinet. Something the sheet didn't say isn't a difference.
     func differences(from q: QuotedSinkSheet) -> [String] {
         var out: [String] = []
         if q.needsSink { return out }
@@ -166,6 +176,7 @@ struct SinkCheck: Equatable {
         if !qFaucet.isEmpty && qFaucet != Self.norm(faucetMake, faucetModel) { out.append("faucet") }
         if let qn = q.faucetHoleCount, faucetHoles != qn { out.append("faucet_holes") }
         if Self.sortedHoles(holes) != Self.sortedHoles(q.holes ?? []) { out.append("holes") }
+        if let c = cabinetWidth, let qc = q.cabinetWidth, abs(c - qc) > 0.0625 { out.append("cabinet") }
         return out
     }
 
@@ -179,6 +190,7 @@ struct SinkCheck: Equatable {
             case "faucet": return "Faucet: \(q.faucetTitle ?? "none") → \([faucetMake, faucetModel].compactMap { $0 }.joined(separator: " ").nonEmpty ?? "none")"
             case "faucet_holes": return "Faucet holes: \(q.faucetHoleCount.map(String.init) ?? "not set") → \(faucetHoles.map(String.init) ?? "not set")"
             case "holes": return "Holes: \(q.holesInWords(q.holes ?? [])) → \(q.holesInWords(holes))"
+            case "cabinet": return "Sink base cabinet: \(q.cabinetWidth.map(Inches.format) ?? "not set") → \(cabinetWidth.map(Inches.format) ?? "not set")"
             default: return key
             }
         }
@@ -196,6 +208,24 @@ struct SinkCheck: Equatable {
         }
         if q.hasFaucet && !hasFaucetPhoto { out.append("Photo of the faucet or its spec sheet") }
         return out
+    }
+
+    /// Two ¾" cabinet sides: what a cabinet loses inside (same as the office's sheet warnings).
+    static let cabinetSides = 1.5
+
+    /// The sink against its base cabinet, in the same words as the office's sheet: the maker's
+    /// minimum base cabinet, else for a sink that hangs under the stone its outside width against
+    /// the inside of the cabinet. Nil when it fits or there's nothing to compare.
+    static func cabinetWarning(cabinet: Double?, mount: String?, outsideWidth: Double?, minBaseCabinet: Double?) -> String? {
+        guard let cab = cabinet else { return nil }
+        if let min = minBaseCabinet, min > 0 {
+            return cab < min ? "This sink needs at least a \(Inches.format(min)) base cabinet; the cabinet is \(Inches.format(cab))." : nil
+        }
+        let m = mount?.lowercased().replacingOccurrences(of: "-", with: "_")
+        if ["undermount", "farmhouse"].contains(m), let w = outsideWidth, w > cab - cabinetSides {
+            return "This sink is \(Inches.format(w)) wide outside; a \(Inches.format(cab)) cabinet has about \(Inches.format(cab - cabinetSides)) inside, so it won't fit between the sides."
+        }
+        return nil
     }
 
     static let mounts: [(String, String)] = [

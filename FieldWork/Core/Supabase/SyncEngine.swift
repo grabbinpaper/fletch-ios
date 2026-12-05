@@ -527,8 +527,10 @@ actor SyncEngine {
             let faucet_product_id: String?
             let faucet_supplied_by: String?
             let faucet_hole_spacing: Double?
+            let cabinet_width: Double?
 
             enum CodingKeys: String, CodingKey {
+                case cabinet_width
                 case make, model, sink_install_type, faucet_make, faucet_model, faucet_holes, holes
                 case measured_cutout_width, measured_cutout_depth, sink_on_site, faucet_on_site, bring_to_shop
                 case location_note, checked_at, checked_lat, checked_lng, sink_picked, sink_product_id
@@ -560,6 +562,7 @@ actor SyncEngine {
                 try c.encode(faucet_product_id, forKey: .faucet_product_id)
                 try c.encode(faucet_supplied_by, forKey: .faucet_supplied_by)
                 try c.encode(faucet_hole_spacing, forKey: .faucet_hole_spacing)
+                try c.encode(cabinet_width, forKey: .cabinet_width)
             }
         }
 
@@ -572,7 +575,8 @@ actor SyncEngine {
                 sink_on_site: p.sinkOnSite, faucet_on_site: p.faucetOnSite, bring_to_shop: p.bringToShop ?? (p.sinkOnSite == false),
                 location_note: p.note, checked_at: p.checkedAt.ISO8601Format(), checked_lat: p.latitude, checked_lng: p.longitude,
                 sink_picked: p.sinkPicked, sink_product_id: p.sinkProductId?.uuidString, sink_supplied_by: p.sinkSuppliedBy,
-                faucet_product_id: p.faucetProductId?.uuidString, faucet_supplied_by: p.faucetSuppliedBy, faucet_hole_spacing: p.faucetSpacing
+                faucet_product_id: p.faucetProductId?.uuidString, faucet_supplied_by: p.faucetSuppliedBy, faucet_hole_spacing: p.faucetSpacing,
+                cabinet_width: p.cabinetWidth
             ))
             .eq("cutout_id", value: p.cutoutId.uuidString)
             .execute()
@@ -815,6 +819,7 @@ struct CutoutCheckPayload: Codable {
     var faucetProductId: UUID? = nil
     var faucetSuppliedBy: String? = nil
     var faucetSpacing: Double? = nil
+    var cabinetWidth: Double? = nil
 }
 
 struct CutoutDeletePayload: Codable {

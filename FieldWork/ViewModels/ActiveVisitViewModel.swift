@@ -342,6 +342,7 @@ final class ActiveVisitViewModel {
         cutout.faucetProductId = check.faucetProductId
         cutout.faucetSuppliedBy = check.faucetSuppliedBy
         cutout.faucetHoleSpacing = check.faucetSpacing
+        cutout.cabinetWidth = check.cabinetWidth
         cutout.sheetResult = nil
         cutout.locationNote = note
         cutout.checkedAt = Date()
@@ -361,7 +362,8 @@ final class ActiveVisitViewModel {
             latitude: appState.locationManager.latitude, longitude: appState.locationManager.longitude,
             bringToShop: bringToShop, sinkPicked: check.sinkPicked, sinkProductId: check.sinkProductId,
             sinkSuppliedBy: check.sinkSuppliedBy, faucetProductId: check.faucetProductId,
-            faucetSuppliedBy: check.faucetSuppliedBy, faucetSpacing: check.faucetSpacing
+            faucetSuppliedBy: check.faucetSuppliedBy, faucetSpacing: check.faucetSpacing,
+            cabinetWidth: check.cabinetWidth
         )
         let recorded = cutout.quoted?.needsSink == true
             ? try? JSONEncoder().encode(CutoutDeletePayload(cutoutId: cutout.cutoutId)) : nil

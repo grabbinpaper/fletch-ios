@@ -536,10 +536,12 @@ struct ScheduleCutout: Codable, Identifiable {
     let faucetProductId: UUID?
     let faucetSuppliedBy: String?
     let faucetHoleSpacing: Double?
+    let cabinetWidth: Double?
     let sheetResult: String?
 
     enum CodingKeys: String, CodingKey {
         case source, make, model, count, quoted, holes, differences
+        case cabinetWidth = "cabinet_width"
         case cutoutId = "cutout_id"
         case cutoutType = "cutout_type"
         case sinkInstallType = "sink_install_type"

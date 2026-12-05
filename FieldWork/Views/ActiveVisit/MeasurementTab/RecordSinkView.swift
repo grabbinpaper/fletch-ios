@@ -175,6 +175,12 @@ struct RecordSinkView: View {
                 }
                 .disabled(isReadOnly)
             }
+            if let sink {
+                CabinetField(value: $check.cabinetWidth, minBaseCabinet: sink.minBaseCabinet, fromSheet: false,
+                             warning: SinkCheck.cabinetWarning(cabinet: check.cabinetWidth, mount: sink.isGeneric ? check.mount : sink.mount,
+                                                               outsideWidth: sink.outsideWidth, minBaseCabinet: sink.minBaseCabinet),
+                             disabled: isReadOnly)
+            }
             if sink != nil && !ours {
                 YesNo(title: "Is the sink here?", yes: "Yes, it's here", no: "Not here",
                       value: $check.sinkOnSite, disabled: isReadOnly)

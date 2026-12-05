@@ -18,6 +18,10 @@ struct ShopFixtures: Codable {
         let cutoutWidth: Double?
         let cutoutDepth: Double?
         let positions: [Double]
+        // For the cabinet check (missing in a list saved by an older version)
+        let mount: String?
+        let outsideWidth: Double?
+        let minBaseCabinet: Double?
 
         var title: String { [make, name].filter { !$0.isEmpty }.joined(separator: " ") }
     }

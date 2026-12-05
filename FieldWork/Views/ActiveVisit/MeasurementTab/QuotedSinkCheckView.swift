@@ -25,7 +25,10 @@ struct QuotedSinkCheckView: View {
         self.cutout = cutout
         self.viewModel = viewModel
         self.isReadOnly = isReadOnly
-        _check = State(initialValue: cutout.sinkCheck)
+        var start = cutout.sinkCheck
+        // The cabinet is filled in from the sheet when the office knew it: the tech confirms or changes it.
+        if cutout.checkedAt == nil && start.cabinetWidth == nil { start.cabinetWidth = cutout.quoted?.cabinetWidth }
+        _check = State(initialValue: start)
         // Never filled in from the sheet: the tech has to measure it.
         _widthText = State(initialValue: cutout.measuredCutoutWidth.map { Inches.format($0).replacingOccurrences(of: "\"", with: "") } ?? "")
         _depthText = State(initialValue: cutout.measuredCutoutDepth.map { Inches.format($0).replacingOccurrences(of: "\"", with: "") } ?? "")
@@ -121,6 +124,7 @@ struct QuotedSinkCheckView: View {
                 LabeledContent(e.label, value: [e.makeModel?.nonEmpty, e.holeSize.map { "\(Inches.format($0)) hole" }].compactMap { $0 }.joined(separator: " · "))
             }
             LabeledContent("Holes", value: q.holesInWords(q.holes ?? []))
+            if let cab = q.cabinetWidth { LabeledContent("Sink base cabinet", value: Inches.format(cab)) }
             if let n = q.note?.nonEmpty { Text(n).font(.caption).foregroundStyle(.secondary) }
         }
     }
@@ -147,6 +151,8 @@ struct QuotedSinkCheckView: View {
                 ForEach(SinkCheck.mounts, id: \.0) { Text($0.1).tag(Optional($0.0)) }
             }
             .disabled(isReadOnly)
+            CabinetField(value: $check.cabinetWidth, minBaseCabinet: sameSink(q) ? q.sinkMinBaseCabinet : nil,
+                         fromSheet: q.cabinetWidth != nil, warning: cabinetWarning(q), disabled: isReadOnly)
             if check.sinkOnSite == true && !viewModel.booking.isLaserVisit {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Measure the sink's cutout").font(.subheadline)
@@ -169,6 +175,15 @@ struct QuotedSinkCheckView: View {
         } header: {
             Text("Sink")
         }
+    }
+
+    /// The sheet's sink is the one here, so its sizes from the product list apply.
+    private func sameSink(_ q: QuotedSinkSheet) -> Bool { !check.differences(from: q).contains("sink") }
+
+    private func cabinetWarning(_ q: QuotedSinkSheet) -> String? {
+        guard sameSink(q) else { return nil }
+        return SinkCheck.cabinetWarning(cabinet: check.cabinetWidth, mount: check.mount ?? q.sinkMount,
+                                        outsideWidth: q.sinkOutsideWidth, minBaseCabinet: q.sinkMinBaseCabinet)
     }
 
     @ViewBuilder
@@ -243,6 +258,61 @@ struct QuotedSinkCheckView: View {
 
     private func binding(_ key: WritableKeyPath<SinkCheck, String?>) -> Binding<String> {
         Binding(get: { check[keyPath: key] ?? "" }, set: { check[keyPath: key] = $0.nonEmpty })
+    }
+}
+
+/// The sink base cabinet's width (often only known on site): filled in from the sheet when the office
+/// had it, or typed by the tech. Optional. Says the sink's minimum and warns when the sink won't fit.
+struct CabinetField: View {
+    @Binding var value: Double?
+    let minBaseCabinet: Double?
+    let fromSheet: Bool
+    let warning: String?
+    let disabled: Bool
+
+    @State private var text: String
+
+    init(value: Binding<Double?>, minBaseCabinet: Double?, fromSheet: Bool, warning: String?, disabled: Bool) {
+        _value = value
+        self.minBaseCabinet = minBaseCabinet
+        self.fromSheet = fromSheet
+        self.warning = warning
+        self.disabled = disabled
+        // Set once: a Form row that scrolls off and back keeps what was typed.
+        _text = State(initialValue: value.wrappedValue.map { Inches.format($0).replacingOccurrences(of: "\"", with: "") } ?? "")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Sink base cabinet").font(.subheadline)
+                Spacer()
+                TextField("Width", text: $text)
+                    .keyboardType(.numbersAndPunctuation)
+                    .multilineTextAlignment(.trailing)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 96)
+                    .accessibilityLabel("Sink base cabinet width, inches")
+                    .accessibilityIdentifier("cabinetWidth")
+                Text("in").foregroundStyle(.secondary)
+            }
+            Group {
+                if value == nil && !text.isEmpty {
+                    Text("Type inches like 36 or 33 1/2")
+                } else if let min = minBaseCabinet, min > 0, warning == nil {
+                    Text("This sink needs a \(Inches.format(min)) cabinet or wider.")
+                } else if !fromSheet {
+                    Text("The width of the cabinet box under the sink, if you can see it.")
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary)
+            if let warning {
+                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(.sfDanger)
+            }
+        }
+        .disabled(disabled)
+        .onChange(of: text) { value = Inches.parse(text) }
     }
 }
 
