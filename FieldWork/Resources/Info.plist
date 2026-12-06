@@ -23,7 +23,12 @@
 	<key>NSCameraUsageDescription</key>
 	<string>FieldWork needs camera access to take photos of job sites and surfaces.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FieldWork uses your location to record GPS coordinates during site visits.</string>
+	<string>FieldWork records where you are when you start, arrive at and finish a visit, and on each photo, so the office knows the work was done on site. Only while you are using the app.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>VisitProof</key>
+		<string>FieldWork needs your precise location to record that this visit happened at the job site.</string>
+	</dict>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FieldWork needs photo library access to attach existing photos to jobs.</string>
 	<key>SUPABASE_ANON_KEY</key>

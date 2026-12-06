@@ -411,6 +411,7 @@ final class ActiveInstallViewModel {
                 notes: flagged ? st.notes : nil
             )
         }
+        let fix = await appState.locationManager.freshFix()
         let signedOnPhone = signOffAllowed && booking.signatureCaptured
             && !signatureName.trimmingCharacters(in: .whitespaces).isEmpty
         let params = CompleteInstallParams(
@@ -427,8 +428,10 @@ final class ActiveInstallViewModel {
                 .filter { !$0.isEmpty }
                 .joined(separator: "\n\n"),
             signedByName: signedOnPhone ? signatureName : nil,
-            lat: appState.locationManager.latitude,
-            lng: appState.locationManager.longitude
+            lat: fix.latitude,
+            lng: fix.longitude,
+            accuracy: fix.accuracy,
+            locationMissing: fix.missing?.rawValue
         )
 
         let result: CompleteInstallResult
@@ -614,6 +617,9 @@ struct CompleteInstallParams: Encodable {
     let signedByName: String?
     let lat: Double?
     let lng: Double?
+    /// Metres; and why there's no spot ("off" / "no_fix") when there isn't one (nil values are left out)
+    let accuracy: Double?
+    let locationMissing: String?
 
     enum CodingKeys: String, CodingKey {
         case visitId = "p_visit_id"
@@ -624,6 +630,8 @@ struct CompleteInstallParams: Encodable {
         case signedByName = "p_signed_by_name"
         case lat = "p_lat"
         case lng = "p_lng"
+        case accuracy = "p_accuracy"
+        case locationMissing = "p_location_missing"
     }
 }
 

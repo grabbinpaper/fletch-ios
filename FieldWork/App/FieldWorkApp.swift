@@ -41,6 +41,7 @@ struct RootView: View {
             }
         }
         .environment(\.sfBrandNamespace, brandNamespace)
+        .locationOffAlert()
         .task {
             // Let the launch slide play out even when the session comes back instantly.
             async let minimumLaunch: Void = holdLaunch()

@@ -309,6 +309,7 @@ actor SyncEngine {
                 let mime_type: String
                 let captured_lat: Double?
                 let captured_lng: Double?
+                let captured_accuracy_m: Double?
                 let caption: String?
                 let uploaded_by: String
                 let surface_id: String?
@@ -331,6 +332,7 @@ actor SyncEngine {
                     mime_type: payload.mimeType,
                     captured_lat: payload.latitude,
                     captured_lng: payload.longitude,
+                    captured_accuracy_m: payload.accuracy,
                     caption: payload.caption,
                     uploaded_by: payload.uploadedBy.uuidString,
                     surface_id: payload.surfaceId?.uuidString,
@@ -521,6 +523,7 @@ actor SyncEngine {
             let checked_at: String
             let checked_lat: Double?
             let checked_lng: Double?
+            let checked_accuracy_m: Double?
             let sink_picked: Bool?
             let sink_product_id: String?
             let sink_supplied_by: String?
@@ -533,7 +536,7 @@ actor SyncEngine {
                 case cabinet_width
                 case make, model, sink_install_type, faucet_make, faucet_model, faucet_holes, holes
                 case measured_cutout_width, measured_cutout_depth, sink_on_site, faucet_on_site, bring_to_shop
-                case location_note, checked_at, checked_lat, checked_lng, sink_picked, sink_product_id
+                case location_note, checked_at, checked_lat, checked_lng, checked_accuracy_m, sink_picked, sink_product_id
                 case sink_supplied_by, faucet_product_id, faucet_supplied_by, faucet_hole_spacing
             }
 
@@ -556,6 +559,7 @@ actor SyncEngine {
                 try c.encode(checked_at, forKey: .checked_at)
                 try c.encode(checked_lat, forKey: .checked_lat)
                 try c.encode(checked_lng, forKey: .checked_lng)
+                try c.encode(checked_accuracy_m, forKey: .checked_accuracy_m)
                 try c.encode(sink_picked, forKey: .sink_picked)
                 try c.encode(sink_product_id, forKey: .sink_product_id)
                 try c.encode(sink_supplied_by, forKey: .sink_supplied_by)
@@ -573,7 +577,7 @@ actor SyncEngine {
                 faucet_make: p.faucetMake, faucet_model: p.faucetModel, faucet_holes: p.faucetHoles,
                 holes: p.holes, measured_cutout_width: p.measuredWidth, measured_cutout_depth: p.measuredDepth,
                 sink_on_site: p.sinkOnSite, faucet_on_site: p.faucetOnSite, bring_to_shop: p.bringToShop ?? (p.sinkOnSite == false),
-                location_note: p.note, checked_at: p.checkedAt.ISO8601Format(), checked_lat: p.latitude, checked_lng: p.longitude,
+                location_note: p.note, checked_at: p.checkedAt.ISO8601Format(), checked_lat: p.latitude, checked_lng: p.longitude, checked_accuracy_m: p.accuracy,
                 sink_picked: p.sinkPicked, sink_product_id: p.sinkProductId?.uuidString, sink_supplied_by: p.sinkSuppliedBy,
                 faucet_product_id: p.faucetProductId?.uuidString, faucet_supplied_by: p.faucetSuppliedBy, faucet_hole_spacing: p.faucetSpacing,
                 cabinet_width: p.cabinetWidth
@@ -735,6 +739,8 @@ struct PhotoUploadPayload: Codable {
     var cutoutId: UUID? = nil
     /// Taken for a checklist item marked Photo. Optional for the same reason.
     var checklistItemId: UUID? = nil
+    /// How sure the photo's spot is, metres. Optional for the same reason.
+    var accuracy: Double? = nil
 }
 
 struct ChecklistItemPayload: Codable {
@@ -820,6 +826,8 @@ struct CutoutCheckPayload: Codable {
     var faucetSuppliedBy: String? = nil
     var faucetSpacing: Double? = nil
     var cabinetWidth: Double? = nil
+    /// How sure the spot is, metres.
+    var accuracy: Double? = nil
 }
 
 struct CutoutDeletePayload: Codable {

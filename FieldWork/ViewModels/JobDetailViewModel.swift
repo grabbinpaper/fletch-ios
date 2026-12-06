@@ -55,16 +55,14 @@ final class JobDetailViewModel {
         error = nil
 
         do {
-            let lat = appState.locationManager.latitude
-            let lng = appState.locationManager.longitude
-
-            let visitId = try await createVisit(appState: appState, staffId: staffId, startingAddress: startingAddress)
+            let fix = await appState.locationManager.freshFix()
+            let visitId = try await createVisit(appState: appState, staffId: staffId, startingAddress: startingAddress, fix: fix)
 
             booking.visitId = visitId
             booking.visitStatus = "en_route"
             booking.visitDepartedAt = Date()
-            booking.visitDepartureLat = lat
-            booking.visitDepartureLng = lng
+            booking.visitDepartureLat = fix.latitude
+            booking.visitDepartureLng = fix.longitude
             booking.startingAddress = startingAddress
             booking.status = "in_progress"
             try? context.save()
@@ -108,7 +106,7 @@ final class JobDetailViewModel {
         error = nil
 
         do {
-            var params = appState.locationManager.rpcCoordinateParams
+            var params = await appState.locationManager.freshFix().rpcParams
             params["p_visit_id"] = visitId.uuidString
 
             let result: ArrivalResponse = try await appState.supabaseManager.client
@@ -138,7 +136,8 @@ final class JobDetailViewModel {
             visitId = existing
         } else {
             do {
-                let newVisitId = try await createVisit(appState: appState, staffId: staffId, startingAddress: nil)
+                let newVisitId = try await createVisit(appState: appState, staffId: staffId, startingAddress: nil,
+                                                       fix: await appState.locationManager.freshFix())
                 booking.visitId = newVisitId
                 visitId = newVisitId
             } catch {
@@ -150,7 +149,7 @@ final class JobDetailViewModel {
         isReportingBlocked = true
         error = nil
 
-        var params = appState.locationManager.rpcCoordinateParams
+        var params = await appState.locationManager.freshFix().rpcParams
         params["p_visit_id"] = visitId.uuidString
         params["p_worker_id"] = staffId.uuidString
         params["p_reason_code"] = reason.rawValue
@@ -195,9 +194,9 @@ final class JobDetailViewModel {
         isReportingBlocked = false
     }
 
-    /// Creates the visit on the server (start_template_visit) and returns its id.
-    private func createVisit(appState: AppState, staffId: UUID, startingAddress: String?) async throws -> UUID {
-        var params = appState.locationManager.rpcCoordinateParams
+    /// Creates the visit on the server (start_template_visit), with where the phone is, and returns its id.
+    private func createVisit(appState: AppState, staffId: UUID, startingAddress: String?, fix: LocationFix) async throws -> UUID {
+        var params = fix.rpcParams
         params["p_booking_id"] = booking.bookingId.uuidString
         params["p_worker_id"] = staffId.uuidString
         if let startingAddress, !startingAddress.isEmpty {

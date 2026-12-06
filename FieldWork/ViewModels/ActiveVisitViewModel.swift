@@ -363,7 +363,8 @@ final class ActiveVisitViewModel {
             bringToShop: bringToShop, sinkPicked: check.sinkPicked, sinkProductId: check.sinkProductId,
             sinkSuppliedBy: check.sinkSuppliedBy, faucetProductId: check.faucetProductId,
             faucetSuppliedBy: check.faucetSuppliedBy, faucetSpacing: check.faucetSpacing,
-            cabinetWidth: check.cabinetWidth
+            cabinetWidth: check.cabinetWidth,
+            accuracy: appState.locationManager.accuracy
         )
         let recorded = cutout.quoted?.needsSink == true
             ? try? JSONEncoder().encode(CutoutDeletePayload(cutoutId: cutout.cutoutId)) : nil
@@ -885,7 +886,7 @@ final class ActiveVisitViewModel {
         }
 
         do {
-            var params = appState.locationManager.rpcCoordinateParams
+            var params = await appState.locationManager.freshFix().rpcParams
             params["p_visit_id"] = visitId.uuidString
             params["p_worker_id"] = staffId.uuidString
             params["p_outcome"] = outcome

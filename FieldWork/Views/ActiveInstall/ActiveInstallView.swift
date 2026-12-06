@@ -60,6 +60,7 @@ struct ActiveInstallView: View {
             if !tabs.contains(viewModel.selectedTab) { viewModel.selectedTab = .areas }
         }
         .background(Color.sfSurface100.ignoresSafeArea())
+        .visitLocation()
         .navigationTitle("Install visit")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

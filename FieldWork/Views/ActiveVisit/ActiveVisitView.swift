@@ -70,6 +70,7 @@ struct ActiveVisitView: View {
             if !tabs.contains(viewModel.selectedTab) { viewModel.selectedTab = .measurements }
         }
         .background(Color.sfSurface100.ignoresSafeArea())
+        .visitLocation()
         .navigationTitle("Template visit")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -146,7 +146,8 @@ enum VisitPhotoSaver {
             siteConditionKey: siteConditionKey,
             category: category,
             cutoutId: cutoutId,
-            checklistItemId: checklistItemId
+            checklistItemId: checklistItemId,
+            accuracy: appState.locationManager.accuracy
         )
         if let data = try? JSONEncoder().encode(payload) {
             Task {

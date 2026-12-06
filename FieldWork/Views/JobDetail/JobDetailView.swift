@@ -275,63 +275,14 @@ struct JobDetailView: View {
 
     private var bottomCTA: some View {
         VStack(spacing: 8) {
-            if appState.locationManager.isDenied {
-                locationRequiredCard
-            } else if !appState.locationManager.isAuthorized {
-                // Still .notDetermined — request on appear
-                locationRequestCard
-            } else {
-                visitActions
-            }
+            // Location off never stops the visit (Matt, Dec 5): the steps are recorded as
+            // "no location" and the tech is told how to turn it on.
+            LocationBanner(compact: true)
+            visitActions
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
         .background(.bar)
-    }
-
-    private var locationRequiredCard: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "location.slash.fill")
-                    .foregroundStyle(.sfDanger)
-                Text("Location access is required to start visits")
-                    .font(.subheadline)
-            }
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                Text("Open Settings")
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(Color.sfOnFill)
-        }
-    }
-
-    private var locationRequestCard: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "location.fill")
-                    .foregroundStyle(.sfInkMuted)
-                Text("Location needed to track mileage and verify on-site work")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Button {
-                appState.locationManager.requestPermission()
-            } label: {
-                Text("Enable Location")
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-            }
-            .buttonStyle(.borderedProminent)
-            .foregroundStyle(Color.sfOnFill)
-        }
     }
 
     private var visitActions: some View {

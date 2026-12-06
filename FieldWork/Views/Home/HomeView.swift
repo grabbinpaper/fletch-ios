@@ -14,6 +14,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    LocationBanner()
+
                     if let notice = appState.visitCompletedNotice {
                         completedBanner(notice)
                             .transition(.move(edge: .top).combined(with: .opacity))
