@@ -80,6 +80,8 @@ struct ScheduleBooking: Codable, Identifiable {
     let scheduledDate: String
     let startDatetime: String
     let endDatetime: String
+    /// The office's place for this visit in the day (Scheduling → day map); nil = by booked time.
+    let stopOrder: Int?
     let arrivalWindowStart: String?
     let arrivalWindowEnd: String?
     let status: String
@@ -105,6 +107,7 @@ struct ScheduleBooking: Codable, Identifiable {
         case scheduledDate = "scheduled_date"
         case startDatetime = "start_datetime"
         case endDatetime = "end_datetime"
+        case stopOrder = "stop_order"
         case arrivalWindowStart = "arrival_window_start"
         case arrivalWindowEnd = "arrival_window_end"
         case status, priority

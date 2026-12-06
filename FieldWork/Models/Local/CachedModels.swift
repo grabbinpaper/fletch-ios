@@ -40,6 +40,8 @@ final class CachedBooking: Hashable {
     var scheduledDate: Date
     var startDatetime: Date
     var endDatetime: Date
+    /// The office's place for this visit in the day (Scheduling → day map); nil = by booked time.
+    var stopOrder: Int?
     var status: String
     var priority: String
     var siteAddress: String?
@@ -119,6 +121,7 @@ final class CachedBooking: Hashable {
         self.scheduledDate = parsePlainDate(booking.scheduledDate) ?? Date()
         self.startDatetime = parseDatetime(booking.startDatetime) ?? Date()
         self.endDatetime = parseDatetime(booking.endDatetime) ?? Date()
+        self.stopOrder = booking.stopOrder
         self.status = booking.status
         self.priority = booking.priority
         self.siteAddress = booking.siteAddress
@@ -217,6 +220,7 @@ final class CachedBooking: Hashable {
         self.scheduledDate = parsePlainDate(booking.scheduledDate) ?? self.scheduledDate
         self.startDatetime = parseDatetime(booking.startDatetime) ?? self.startDatetime
         self.endDatetime = parseDatetime(booking.endDatetime) ?? self.endDatetime
+        self.stopOrder = booking.stopOrder
         self.status = booking.status
         self.priority = booking.priority
         self.siteAddress = booking.siteAddress

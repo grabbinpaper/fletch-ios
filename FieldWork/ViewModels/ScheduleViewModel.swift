@@ -109,12 +109,25 @@ final class ScheduleViewModel {
     }
 
     func loadFromCache(context: ModelContext, day: ScheduleDay = .today) {
-        bookings = (try? context.fetch(Self.bookingsDescriptor(for: day))) ?? []
+        bookings = Self.inDrivingOrder((try? context.fetch(Self.bookingsDescriptor(for: day))) ?? [])
     }
 
-    /// Today's bookings stored on the phone, earliest first (Schedule and Home tabs).
+    /// Today's bookings stored on the phone, earliest first; Schedule and Home then put them in driving order (inDrivingOrder).
     static func todaysBookingsDescriptor() -> FetchDescriptor<CachedBooking> {
         bookingsDescriptor(for: .today)
+    }
+
+    /// A day's visits in the office's driving order: the stops it put in order on the day map first
+    /// (stop order 1, 2, 3…), then the rest by booked time. The same rule as the web's day map.
+    static func inDrivingOrder(_ bookings: [CachedBooking]) -> [CachedBooking] {
+        bookings.sorted {
+            switch ($0.stopOrder, $1.stopOrder) {
+            case let (a?, b?) where a != b: return a < b
+            case (.some, nil): return true
+            case (nil, .some): return false
+            default: return $0.startDatetime < $1.startDatetime
+            }
+        }
     }
 
     /// One day's bookings stored on the phone, earliest first. Cancelled ones are left out.
