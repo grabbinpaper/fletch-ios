@@ -111,8 +111,11 @@ struct QuotedSinkCheckView: View {
     private func sheetSection(_ q: QuotedSinkSheet) -> some View {
         Section("Sink & faucet sheet v\(q.version ?? cutout.sinkSheetVersion ?? 1) (signed with the quote)") {
             LabeledContent("Sink", value: q.sinkTitle)
-            LabeledContent("Cutout", value: Inches.size(q.sinkCutoutWidth, q.sinkCutoutDepth))
+            LabeledContent(q.cutInStone == nil ? "Cutout" : "Sink's cutout", value: Inches.size(q.sinkCutoutWidth, q.sinkCutoutDepth))
             if q.sinkMount != nil { LabeledContent("Mount", value: SinkCheck.mountLabel(q.sinkMount)) }
+            // The reveal the customer signed, and the hole it makes in the stone (Matt, Nov 8: "reveal is important")
+            if let reveal = q.revealText { LabeledContent("Reveal", value: reveal) }
+            if let cut = q.cutInStone { LabeledContent("Cut in the stone", value: Inches.size(cut.width, cut.depth)) }
             if let faucet = q.faucetTitle {
                 LabeledContent("Faucet", value: faucet)
                 if let n = q.faucetHoleCount {
@@ -156,6 +159,10 @@ struct QuotedSinkCheckView: View {
             if check.sinkOnSite == true && !viewModel.booking.isLaserVisit {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Measure the sink's cutout").font(.subheadline)
+                    if q.cutInStone != nil {
+                        Text("Measure the sink itself (its flush line). The reveal is added when the stone is cut.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     HStack {
                         TextField("Side to side", text: $widthText)
                             .keyboardType(.numbersAndPunctuation)

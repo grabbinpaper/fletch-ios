@@ -5,7 +5,7 @@ import Foundation
 // sink and faucet on site, or records what's different. Same rules as the database's
 // visit_cutout_differences (the office's copy of "what changed" is worked out there).
 
-/// A hole to drill: at one of the sink's positions (inches from the cutout's centre line,
+/// A hole to drill: at one of the sink's positions (inches from the cutout's center line,
 /// minus = left), for the faucet or an extra ("extra:<id>").
 struct SheetHole: Codable, Hashable {
     var x: Double
@@ -67,9 +67,15 @@ struct QuotedSinkSheet: Codable {
     /// The sheet's sink, from the shop's product list (for the cabinet check).
     let sinkMinBaseCabinet: Double?
     let sinkOutsideWidth: Double?
+    /// Where the stone's edge sits against an undermount or farmhouse bowl: negative / flush /
+    /// positive (null: the sink takes none). The sheet's cutout is the sink's flush line.
+    let reveal: String?
+    /// Reveal per side, inches (ignored when flush).
+    let revealInches: Double?
 
     enum CodingKeys: String, CodingKey {
-        case version, extras, holes, note
+        case version, extras, holes, note, reveal
+        case revealInches = "reveal_inches"
         case cabinetWidth = "cabinet_width"
         case sinkMinBaseCabinet = "sink_min_base_cabinet"
         case sinkOutsideWidth = "sink_outside_width"
@@ -104,6 +110,22 @@ struct QuotedSinkSheet: Codable {
     var tolerance: Double { cutoutTolerance ?? 0.125 }
     var positions: [Double] { (sinkHolePositions ?? []).sorted() }
 
+    /// The reveal the customer signed: "Positive, 1/8" each side" / "Flush (zero reveal)"; nil when the sink takes none.
+    var revealText: String? {
+        guard let reveal else { return nil }
+        guard reveal != "flush", let per = revealInches, per > 0 else { return "Flush (zero reveal)" }
+        return "\(reveal == "positive" ? "Positive" : "Negative"), \(Inches.format(per)) each side"
+    }
+
+    /// The hole cut in the stone: the sink's flush cutout made bigger (positive) or smaller (negative)
+    /// by the reveal on each side. Nil when it's the same as the sink's cutout (flush or no reveal).
+    var cutInStone: (width: Double, depth: Double)? {
+        guard let w = sinkCutoutWidth, let d = sinkCutoutDepth, let per = revealInches, per > 0,
+              reveal == "positive" || reveal == "negative" else { return nil }
+        let side = reveal == "positive" ? per : -per
+        return (w + 2 * side, d + 2 * side)
+    }
+
     /// What each hole can be for, in order: the faucet (up to `faucetHoles`), then extras with a hole.
     func holeUses(faucetHoles: Int?) -> [(use: String, label: String, max: Int)] {
         var uses: [(String, String, Int)] = []
@@ -118,7 +140,7 @@ struct QuotedSinkSheet: Codable {
         return extras?.first { "extra:\($0.id)" == use }?.label ?? "Extra"
     }
 
-    /// "Faucet: 4" left, centre, 4" right; Soap dispenser: 12" right" — like the office's sheet.
+    /// "Faucet: 4" left, center, 4" right; Soap dispenser: 12" right" — like the office's sheet.
     func holesInWords(_ holes: [SheetHole]) -> String {
         let uses = Set(holes.map(\.use))
         let ordered = holeUses(faucetHoles: 6).map(\.use).filter { uses.contains($0) }
@@ -252,7 +274,7 @@ enum Inches {
     }
 
     static func position(_ x: Double) -> String {
-        x == 0 ? "centre" : "\(format(abs(x))) \(x < 0 ? "left" : "right")"
+        x == 0 ? "center" : "\(format(abs(x))) \(x < 0 ? "left" : "right")"
     }
 
     static func parse(_ text: String) -> Double? {
