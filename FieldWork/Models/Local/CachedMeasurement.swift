@@ -40,7 +40,7 @@ final class CachedMeasurement {
     // Finished edges (comma-separated: "front,right" etc.)
     var finishedEdges: String = ""
 
-    /// An L, U, peninsula, angled L or bow front: measured piece by piece (`pieces`), not length × width.
+    /// An L, U, G, peninsula, angled L or bow front: measured piece by piece (`pieces`), not length × width.
     var shape: String?
     /// The shop's corner rule copied from the surface: the corner square billed twice instead of once.
     var cornerCountedTwice: Bool = false
@@ -253,10 +253,10 @@ final class CachedVisitPiece {
 }
 
 /// The quote's area rule (app/lib/surface-shape.ts surfaceArea), for showing the sq ft as the tech
-/// measures. Pieces meet at corners in order: L and peninsula one corner, U and angled L two.
+/// measures. Pieces meet at corners in order: L and peninsula one corner, U and angled L two, G three.
 enum PieceArea {
     static func corners(_ shape: String?, _ count: Int) -> Int {
-        let c = (shape == "l" || shape == "peninsula") ? 1 : (shape == "u" || shape == "angled") ? 2 : 0
+        let c = (shape == "l" || shape == "peninsula") ? 1 : (shape == "u" || shape == "angled") ? 2 : shape == "g" ? 3 : 0
         return max(0, min(c, count - 1))
     }
 

@@ -716,6 +716,7 @@ struct PiecesSection: View {
         case "l": return "L-shape"
         case "angled": return "Angled L"
         case "u": return "U-shape"
+        case "g": return "G-shape"
         case "peninsula": return "Peninsula"
         case "bow": return "Bow Front"
         default: return "Shaped"
@@ -728,6 +729,7 @@ struct PiecesSection: View {
         case "l": return "Length runs along the wall, all the way into the corner. Depth is front to back."
         case "angled": return "Measure along the wall: each leg from its end to where the angle starts, the angle along its own wall. Depth is front to back."
         case "u": return "Length runs along the wall: each leg into its corner, the back wall to wall. Depth is front to back."
+        case "g": return "A U with a peninsula off the right leg. Each leg runs into its corner, the right leg all the way to the far side of the peninsula; the back wall to wall. Peninsula: length from the right wall out to its end, through the right leg. Depth is front to back."
         case "peninsula": return "Run: length along the wall. Peninsula: length from the wall out to its end, through the run. Depth is the other way."
         case "bow": return "Length runs along the straight back. Depth is the deepest point, at the middle of the bow; End depth is at each end."
         default: return nil
