@@ -98,7 +98,7 @@ struct InstallSurfaceCard: View {
         case "not_installed":
             StatusBadge(text: "Not Installed", color: .sfDanger)
         default:
-            StatusBadge(text: "Pending", color: .sfInkMuted)
+            StatusBadge(text: "Pending")
         }
     }
 
@@ -143,16 +143,17 @@ struct InstallSurfaceCard: View {
             HStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.caption)
+                    .foregroundStyle(currentStatus == status ? color : .secondary)
                 Text(label)
                     .font(.caption.bold())
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .background(currentStatus == status ? color.opacity(0.2) : Color.clear)
-            .foregroundStyle(currentStatus == status ? color : .secondary)
+            .background(currentStatus == status ? Color.sfSurface300 : Color.clear)
+            .foregroundStyle(currentStatus == status ? Color.sfInk : .secondary)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(currentStatus == status ? color : Color.secondary.opacity(0.3), lineWidth: 1)
+                    .stroke(currentStatus == status ? Color.sfInk : Color.secondary.opacity(0.3), lineWidth: 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
@@ -181,11 +182,11 @@ struct InstallSurfaceCard: View {
                             .font(.caption.bold())
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
-                            .background(selectedResponsibility == resp ? responsibilityColor(resp).opacity(0.2) : Color.clear)
-                            .foregroundStyle(selectedResponsibility == resp ? responsibilityColor(resp) : .secondary)
+                            .background(selectedResponsibility == resp ? Color.sfSurface300 : Color.clear)
+                            .foregroundStyle(selectedResponsibility == resp ? Color.sfInk : .secondary)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .stroke(selectedResponsibility == resp ? responsibilityColor(resp) : Color.secondary.opacity(0.3), lineWidth: 1)
+                                    .stroke(selectedResponsibility == resp ? Color.sfInk : Color.secondary.opacity(0.3), lineWidth: 1)
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
@@ -235,18 +236,11 @@ struct InstallSurfaceCard: View {
                 .foregroundStyle(.secondary)
 
             TextField("Describe the issue...", text: $issueNotes, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
                 .lineLimit(2...4)
                 .onChange(of: issueNotes) { _, _ in
                     syncIssueDetails()
                 }
-        }
-    }
-
-    private func responsibilityColor(_ resp: IssueResponsibility) -> Color {
-        switch resp {
-        case .fabricator: return .sfDanger
-        case .customer: return .sfWarning
         }
     }
 

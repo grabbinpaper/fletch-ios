@@ -235,7 +235,7 @@ struct InstallSignTabView: View {
 
             // Customer name
             TextField("Customer name", text: $viewModel.signatureName)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
 
             // Save the signature (the visit is finished with the button at the bottom)
             Button {
@@ -380,7 +380,7 @@ struct InstallSignTabView: View {
                         .textContentType(keyboard == .phonePad ? .telephoneNumber : .emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                     Text("A number or email that isn't on file goes on the customer's record for the office to confirm.")
                         .font(.caption)
                         .foregroundStyle(.sfWarning)
@@ -397,8 +397,12 @@ struct InstallSignTabView: View {
                     }
                 } else {
                     HStack {
+                        // One line: wrapping puts a hyphen in the address that isn't there.
                         Text(address.wrappedValue)
                             .font(.subheadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .truncationMode(.middle)
                         Spacer()
                         Button("Send somewhere else") { isEditing.wrappedValue = true }
                             .font(.caption)

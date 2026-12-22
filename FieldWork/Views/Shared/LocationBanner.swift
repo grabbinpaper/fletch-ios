@@ -24,9 +24,7 @@ struct LocationBanner: View {
                     .accessibilityIdentifier("openLocationSettings")
             }
             .padding(.horizontal, 14)
-            .background(Color.sfDanger.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfDanger.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         } else if location.needsAttention {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: location.isOff ? "location.slash.fill" : "location.circle")
@@ -50,9 +48,7 @@ struct LocationBanner: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color.sfDanger.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfDanger.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         }
     }
 }

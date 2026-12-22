@@ -216,7 +216,7 @@ struct SiteTagPickerSheet: View {
                             .font(.caption.bold())
                             .foregroundStyle(.secondary)
                         TextField("Add a note...", text: $note, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .lineLimit(3...5)
                     }
                 }

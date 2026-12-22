@@ -23,8 +23,7 @@ struct ScheduleJobRow: View {
 
                 // Visit type
                 StatusBadge(
-                    text: booking.isInstallVisit ? "Install" : "Template",
-                    color: .sfInkMuted
+                    text: booking.isInstallVisit ? "Install" : "Template"
                 )
 
                 // Visit status
@@ -77,13 +76,14 @@ struct ScheduleJobRow: View {
                     }
                 }
 
-                Label(booking.surfaceCount == 1 ? "1 surface" : "\(booking.surfaceCount) surfaces",
-                      systemImage: "square.dashed")
+                Text(booking.surfaceCount == 1 ? "1 surface" : "\(booking.surfaceCount) surfaces")
                     .font(.caption)
             }
             .foregroundStyle(.sfInkMuted)
         }
         .padding(.vertical, 4)
+        // Divider lines run the full width of the text, not from wherever the last line's text starts.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     private var priorityColor: Color {
@@ -107,8 +107,8 @@ struct ScheduleJobRow: View {
 
     private func visitStatusColor(_ status: String) -> Color {
         switch status {
-        case "en_route": return .sfAccentStrong
-        case "on_site": return .sfWarning
+        case "en_route": return .sfInfo
+        case "on_site": return .sfAccent
         case "completed": return .sfSuccess
         case "blocked": return .sfDanger
         default: return .sfInkMuted

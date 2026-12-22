@@ -1,6 +1,18 @@
 import SwiftUI
 import PencilKit
 
+extension PKDrawing {
+    /// The drawing in the colors it was made with. Plain `image(from:scale:)` follows the phone's
+    /// theme, and in dark mode swaps black ink for white and white for black.
+    func imageInDrawnColors(from rect: CGRect, scale: CGFloat) -> UIImage {
+        var result = UIImage()
+        UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+            result = image(from: rect, scale: scale)
+        }
+        return result
+    }
+}
+
 struct SignaturePadView: UIViewRepresentable {
     @Binding var clearSignal: Int
     var onSignatureChanged: ((UIImage?) -> Void)?
@@ -12,6 +24,8 @@ struct SignaturePadView: UIViewRepresentable {
         canvas.backgroundColor = .white
         canvas.delegate = context.coordinator
         canvas.isOpaque = true
+        // The pad is always white. In dark mode PencilKit would turn the black ink white: invisible.
+        canvas.overrideUserInterfaceStyle = .light
         return canvas
     }
 
@@ -40,8 +54,7 @@ struct SignaturePadView: UIViewRepresentable {
                 onSignatureChanged?(nil)
             } else {
                 let scale = canvasView.window?.windowScene?.screen.scale ?? 2.0
-                let image = canvasView.drawing.image(from: canvasView.bounds, scale: scale)
-                onSignatureChanged?(image)
+                onSignatureChanged?(canvasView.drawing.imageInDrawnColors(from: canvasView.bounds, scale: scale))
             }
         }
     }

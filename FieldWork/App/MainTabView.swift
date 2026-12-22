@@ -15,33 +15,33 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var appState = appState
 
-        // The lime family marks only the selected tab; inside each tab, buttons and links are ink.
+        // Line icons, solid when selected (Tab… and Tab…On in the asset catalog).
         TabView(selection: $appState.selectedTab) {
-            Tab("Home", systemImage: "house.fill", value: AppTab.home) {
+            Tab("Home", image: icon("TabHome", .home), value: AppTab.home) {
                 HomeView()
                     .tint(.sfInk)
             }
 
-            Tab("Schedule", systemImage: "calendar", value: AppTab.schedule) {
+            Tab("Schedule", image: icon("TabSchedule", .schedule), value: AppTab.schedule) {
                 ScheduleView()
                     .tint(.sfInk)
             }
 
-            Tab("Visit", systemImage: activeVisitIcon, value: AppTab.activeVisit) {
+            Tab("Visit", image: icon("TabVisit", .activeVisit), value: AppTab.activeVisit) {
                 activeVisitContent
                     .tint(.sfInk)
             }
             .badge(appState.activeBooking != nil ? 1 : 0)
 
-            Tab("Settings", systemImage: "gear", value: AppTab.settings) {
+            Tab("Settings", image: icon("TabSettings", .settings), value: AppTab.settings) {
                 SettingsView()
                     .tint(.sfInk)
             }
         }
     }
 
-    private var activeVisitIcon: String {
-        appState.activeBooking != nil ? "wrench.and.screwdriver.fill" : "wrench.and.screwdriver"
+    private func icon(_ name: String, _ tab: AppTab) -> String {
+        appState.selectedTab == tab ? name + "On" : name
     }
 
     @ViewBuilder

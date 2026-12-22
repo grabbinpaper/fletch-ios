@@ -172,7 +172,7 @@ struct QuotedSinkCheckView: View {
                             .keyboardType(.numbersAndPunctuation)
                             .accessibilityIdentifier("cutoutDepth")
                     }
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .disabled(isReadOnly)
                     .onChange(of: widthText) { check.measuredWidth = Inches.parse(widthText) }
                     .onChange(of: depthText) { check.measuredDepth = Inches.parse(depthText) }
@@ -297,7 +297,7 @@ struct CabinetField: View {
                 TextField("Width", text: $text)
                     .keyboardType(.numbersAndPunctuation)
                     .multilineTextAlignment(.trailing)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .frame(width: 96)
                     .accessibilityLabel("Sink base cabinet width, inches")
                     .accessibilityIdentifier("cabinetWidth")
@@ -400,7 +400,7 @@ struct HoleLayout: View {
     let placing: String?
     let disabled: Bool
 
-    private static let colors: [Color] = [.sfAccentStrong, .sfInfo, .sfWarning, .sfDanger, .sfInkMuted, .sfInk]
+    private static let colors: [Color] = [.sfInk, .sfInfo, .sfWarning, .sfDanger, .sfInkMuted, .sfSuccess]
     private func color(_ use: String) -> Color {
         Self.colors[max(0, uses.firstIndex { $0.use == use } ?? 0) % Self.colors.count]
     }

@@ -9,6 +9,7 @@ struct FieldWorkApp: App {
         // Clerk has to be running before AppState's Supabase client asks it for a token.
         AuthManager.configure()
         SFBrandFont.applyToNavigationBars()
+        SFBrandFont.applyToTabBadges()
         _appState = State(initialValue: AppState())
     }
 

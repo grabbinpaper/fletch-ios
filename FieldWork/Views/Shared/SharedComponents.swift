@@ -2,18 +2,25 @@ import SwiftUI
 
 // MARK: - Status Badge
 
+/// A short state or label: ink on gray, with a colored dot when the color means something.
 struct StatusBadge: View {
     let text: String
-    let color: Color
+    var color: Color? = nil
 
     var body: some View {
-        Text(text)
-            .font(.caption2.bold())
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color.opacity(0.15))
-            .foregroundStyle(color)
-            .clipShape(Capsule())
+        HStack(spacing: 5) {
+            if let color {
+                Circle().fill(color).frame(width: 6, height: 6)
+            }
+            Text(text)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.sfInk)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(Color.sfSurface300)
+        .clipShape(Capsule())
     }
 }
 
@@ -44,8 +51,8 @@ struct OfflineBanner: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background(.sfWarning)
-        .foregroundStyle(.sfOnFill)
+        .background(Color.sfSurface300)
+        .foregroundStyle(Color.sfInk)
     }
 }
 

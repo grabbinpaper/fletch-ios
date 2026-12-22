@@ -15,7 +15,7 @@ struct InstallSiteTabView: View {
                         .foregroundStyle(.secondary)
 
                     TextField("General site observations...", text: $viewModel.siteNotes, axis: .vertical)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                         .lineLimit(3...6)
                 }
                 .padding()
@@ -30,7 +30,7 @@ struct InstallSiteTabView: View {
 
                     if viewModel.accessIssues {
                         TextField("Describe access issues...", text: $viewModel.accessIssueNotes, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .lineLimit(2...4)
                     }
                 }

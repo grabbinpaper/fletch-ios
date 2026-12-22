@@ -257,14 +257,11 @@ struct ActiveVisitView: View {
                         .frame(height: 50)
                 }
             }
-            .buttonStyle(SFFilledButtonStyle(fill: viewModel.isAllMeasured ? .sfPrimaryFill : .sfWarning))
+            .buttonStyle(SFFilledButtonStyle())
             .disabled(!viewModel.canComplete)
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .background(Color.sfSurface100)
-        .overlay(alignment: .top) {
-            Rectangle().fill(Color.sfHairline).frame(height: 1)
-        }
+        .sfBottomBar()
     }
 }

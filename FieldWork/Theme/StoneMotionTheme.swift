@@ -7,10 +7,12 @@ import UIKit
 //
 // Use the semantic names:
 //   .sfSurface100  page background        .sfInk / .sfInkMuted   text and icons
-//   .sfSurface200  cards, inputs          .sfAccentStrong        lime family as text, links, tint, active
+//   .sfSurface200  cards, inputs          .sfAccentStrong        active and selected: ink in light mode, lime in dark
 //   .sfSurface300  wells, tracks          .sfAccent              brand lime, FILL only (unreadable as text on white)
 //   .sfPrimaryFill the main button: black in light mode, lime in dark
 //   .sfSuccess / .sfWarning / .sfDanger / .sfInfo   status, always paired with a word or icon
+//                  Status color goes on a small icon, a dot or a short line of text. Buttons, card
+//                  backgrounds and decoration stay ink, surface or lime.
 //   .sfOnFill      label color on top of any filled control (primaryFill, accentStrong, warning, danger)
 
 private extension UIColor {
@@ -43,16 +45,15 @@ extension ShapeStyle where Self == Color {
     static var sfBorderStrong: Color { sfDynamic(light: 0x7D7D86, dark: 0x7D7D86) }
     static var sfStone: Color { sfDynamic(light: 0x7D7D86, dark: 0x7D7D86) }
 
-    // Brand lime. On white it can't be read as text, so accentStrong drops to a deep lime there.
+    // Brand lime. On white it can't be read as text, so accentStrong is ink there.
     static var sfAccent: Color { sfDynamic(light: 0xCCFF00, dark: 0xCCFF00) }
-    static var sfAccentStrong: Color { sfDynamic(light: 0x4A6100, dark: 0xCCFF00) }
-    static var sfAccentTint: Color { sfDynamic(light: 0xF2FCCB, dark: 0x2B330F) }
+    static var sfAccentStrong: Color { sfDynamic(light: 0x16161A, dark: 0xCCFF00) }
     static var sfPrimaryFill: Color { sfDynamic(light: 0x16161A, dark: 0xCCFF00) }
 
     // Status
     static var sfSuccess: Color { sfDynamic(light: 0x1B6E36, dark: 0x5FD38A) }
-    static var sfWarning: Color { sfDynamic(light: 0x8A5A00, dark: 0xF2B84B) }
-    static var sfDanger: Color { sfDynamic(light: 0xB3261E, dark: 0xF2766E) }
+    static var sfWarning: Color { sfDynamic(light: 0xB54708, dark: 0xFF9F45) }
+    static var sfDanger: Color { sfDynamic(light: 0xC01D3A, dark: 0xFF7A85) }
     static var sfInfo: Color { sfDynamic(light: 0x2F5E8E, dark: 0x7FA8D6) }
 
     // Label on a filled control: white on the dark light-mode fills, black on the
@@ -80,6 +81,19 @@ enum SFBrandFont {
                 .font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline, maximumPointSize: 22), .kern: -0.3,
             ]
         }
+    }
+
+    /// The Visit tab's badge means "a visit is open", not "something is wrong": lime, not red.
+    @MainActor
+    static func applyToTabBadges() {
+        let bar = UITabBarAppearance()
+        for item in [bar.stackedLayoutAppearance, bar.inlineLayoutAppearance, bar.compactInlineLayoutAppearance] {
+            for state in [item.normal, item.selected] {
+                state.badgeBackgroundColor = UIColor(hex: 0xCCFF00)
+                state.badgeTextAttributes = [.foregroundColor: UIColor(hex: 0x16161A)]
+            }
+        }
+        UITabBar.appearance().standardAppearance = bar
     }
 }
 
@@ -376,6 +390,14 @@ extension View {
             .background(Color.sfSurface100.ignoresSafeArea())
     }
 
+    /// The bar with a visit's main button: page color with a hairline on top.
+    func sfBottomBar() -> some View {
+        background(Color.sfSurface100.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) {
+                Rectangle().fill(Color.sfHairline).frame(height: 1)
+            }
+    }
+
     /// Card: surface-200 on the page, 16pt corners, 1px hairline instead of a shadow.
     func sfCard() -> some View {
         background(Color.sfSurface200)
@@ -386,6 +408,10 @@ extension View {
             )
     }
 
+    /// A message that needs attention (location off, blockers, flagged work): a plain card. The
+    /// colored icon inside carries the status, so the page doesn't fill up with tinted boxes.
+    func sfNotice() -> some View { sfCard() }
+
     /// The one card that matters now: the black brand ground with lime on it, in light and dark mode alike.
     func sfBrandCard() -> some View {
         background(SFBrandBackground())
@@ -395,6 +421,21 @@ extension View {
                     .stroke(Color.sfHairline, lineWidth: 1)
             )
             .environment(\.colorScheme, .dark)
+    }
+}
+
+// MARK: - Text field
+
+/// Text field on a card or page: page-colored well with a hairline, 8pt corners. The system's
+/// rounded border goes solid black in dark mode.
+struct SFTextFieldStyle: TextFieldStyle {
+    func _body(configuration: TextField<Self._Label>) -> some View {
+        configuration
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(Color.sfSurface100)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.sfBorderStrong.opacity(0.5), lineWidth: 1))
     }
 }
 

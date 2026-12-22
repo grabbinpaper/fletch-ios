@@ -182,6 +182,7 @@ struct ActiveInstallView: View {
                     .font(.caption2)
                     .foregroundStyle(.sfWarning)
             }
+            .padding(.horizontal, 6)
         case .idle:
             EmptyView()
         }
@@ -214,10 +215,10 @@ struct ActiveInstallView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
             }
-            .buttonStyle(SFFilledButtonStyle(fill: viewModel.ctaColor))
+            .buttonStyle(SFFilledButtonStyle())
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .sfBottomBar()
     }
 }

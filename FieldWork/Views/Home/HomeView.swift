@@ -113,9 +113,7 @@ struct HomeView: View {
             }
             .padding(16)
             .frame(minHeight: 64)
-            .background(Color.sfAccentTint)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfSuccess.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         }
         .buttonStyle(.plain)
         .accessibilityHint("Dismisses")
@@ -405,7 +403,7 @@ struct HomeView: View {
     /// Visit type, surface count, and priority when it isn't standard.
     private func jobTags(_ booking: CachedBooking) -> some View {
         HStack(spacing: 8) {
-            StatusBadge(text: booking.isInstallVisit ? "Install" : "Template", color: .sfInkMuted)
+            StatusBadge(text: booking.isInstallVisit ? "Install" : "Template")
             if booking.priority != "standard" {
                 StatusBadge(
                     text: booking.priority.capitalized,

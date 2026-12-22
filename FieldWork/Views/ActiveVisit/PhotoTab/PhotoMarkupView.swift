@@ -74,10 +74,15 @@ struct PhotoMarkupView: View {
                             .foregroundStyle(.white, .green)
                     }
                 }
-
-                ToolbarItemGroup(placement: .bottomBar) {
-                    toolBar
-                }
+            }
+            // Its own bar: as system toolbar items these spread past both edges of the screen.
+            .safeAreaInset(edge: .bottom) {
+                toolBar
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(Color.black)
             }
             .onAppear {
                 configureCanvas()
@@ -86,7 +91,7 @@ struct PhotoMarkupView: View {
     }
 
     private var toolBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 6) {
             // Color picker
             ForEach(colors) { option in
                 Button {
@@ -107,6 +112,7 @@ struct PhotoMarkupView: View {
             }
 
             Divider()
+                .overlay(Color.white.opacity(0.3))
                 .frame(height: 28)
 
             // Tool picker
@@ -131,6 +137,7 @@ struct PhotoMarkupView: View {
             .frame(width: 36, height: 36)
 
             Divider()
+                .overlay(Color.white.opacity(0.3))
                 .frame(height: 28)
 
             // Undo
@@ -156,6 +163,8 @@ struct PhotoMarkupView: View {
     private func configureCanvas() {
         canvasView.backgroundColor = .clear
         canvasView.isOpaque = false
+        // Draw in the color picked: in dark mode PencilKit would turn white ink black.
+        canvasView.overrideUserInterfaceStyle = .light
         canvasView.drawingPolicy = .anyInput
         updateTool()
     }
@@ -185,7 +194,7 @@ struct PhotoMarkupView: View {
                 let imageSize = image.size
                 let scaleX = imageSize.width / canvasSize.width
                 let scaleY = imageSize.height / canvasSize.height
-                let drawingImage = drawing.image(
+                let drawingImage = drawing.imageInDrawnColors(
                     from: CGRect(origin: .zero, size: canvasSize),
                     scale: max(scaleX, scaleY)
                 )

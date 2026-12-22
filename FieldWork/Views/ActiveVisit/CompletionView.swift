@@ -101,7 +101,7 @@ struct CompletionView: View {
                         Text("Completion Notes")
                             .font(.subheadline.bold())
                         TextField("Any additional notes...", text: $viewModel.completionNotes, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .lineLimit(3...6)
                     }
 
@@ -143,6 +143,7 @@ struct CompletionView: View {
                 }
                 .padding()
             }
+            .sfScreenBackground()
             .navigationTitle("Complete Visit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -247,12 +248,7 @@ struct CompletionBlockersBox: View {
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.sfDanger.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(.sfDanger.opacity(0.3), lineWidth: 1)
-            )
+            .sfNotice()
         }
     }
 
