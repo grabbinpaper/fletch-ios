@@ -104,9 +104,9 @@ enum AuthError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupportedSecondStep:
-            return "This login needs a second sign-in step FieldWork can't do yet. Sign in on the Fletch website to check it."
+            return "This login needs a second sign-in step Fieldwork can't do yet. Sign in on the StoneMotion website to check it."
         case .needsNewPassword:
-            return "This login needs a new password. Set one on the Fletch website, then sign in here."
+            return "This login needs a new password. Set one on the StoneMotion website, then sign in here."
         case .notFinished:
             return "Couldn't finish signing in. Try again."
         }

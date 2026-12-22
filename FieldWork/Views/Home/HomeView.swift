@@ -265,7 +265,7 @@ struct HomeView: View {
                     .font(.title2)
                     .foregroundStyle(Color.sfSuccess)
                 Text("Day done")
-                    .font(.title2.bold())
+                    .sfDisplay(22)
                     .foregroundStyle(Color.sfInk)
             }
 
@@ -317,7 +317,7 @@ struct HomeView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(booking.customerName ?? booking.jobNumber ?? "Job")
-                    .font(.title2.bold())
+                    .sfDisplay(22)
                     .foregroundStyle(Color.sfInk)
                 if !booking.fullAddress.isEmpty {
                     Text(booking.fullAddress)
@@ -350,7 +350,7 @@ struct HomeView: View {
             }
         }
         .padding(20)
-        .sfCard()
+        .sfBrandCard()
     }
 
     private func heroButtonLabel(_ title: String) -> some View {
@@ -419,7 +419,7 @@ struct HomeView: View {
     }
 }
 
-/// Brand progress bar: ink on a surface-300 track.
+/// Brand progress bar: primary fill on a surface-300 track.
 private struct ProgressBar: View {
     let fraction: Double
 
@@ -428,7 +428,7 @@ private struct ProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.sfSurface300)
                 Capsule()
-                    .fill(Color.sfInk)
+                    .fill(Color.sfPrimaryFill)
                     .frame(width: geo.size.width * min(max(fraction, 0), 1))
             }
         }

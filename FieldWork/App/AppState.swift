@@ -189,12 +189,12 @@ final class AppState {
             self.isAuthenticated = false
             if let postgrest = error as? PostgrestError, postgrest.code == "PGRST116" {
                 // Not linked to a tech: drop the sign-in so the next launch doesn't silently retry it.
-                signInError = "Signed in, but \(who) isn't linked to a field tech in Fletch yet. Ask the office to link it."
+                signInError = "Signed in, but \(who) isn't linked to a field tech in StoneMotion yet. Ask the office to link it."
                 await authManager.signOut()
             } else {
                 // Usually no signal. Keep the saved session so the next launch with signal works
                 // without retyping the password (which a tech can't do offline anyway).
-                signInError = "Signed in, but couldn't load your Fletch profile: \(error.localizedDescription)"
+                signInError = "Signed in, but couldn't load your StoneMotion profile: \(error.localizedDescription)"
             }
         }
     }

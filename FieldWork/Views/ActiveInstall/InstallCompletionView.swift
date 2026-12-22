@@ -313,9 +313,7 @@ struct InstallCompletionView: View {
                     .frame(height: 50)
             }
         }
-        .buttonStyle(.borderedProminent)
-        .tint(viewModel.flaggedCount > 0 ? .sfWarning : .sfInk)
-        .foregroundStyle(Color.sfOnFill)
+        .buttonStyle(SFFilledButtonStyle(fill: viewModel.flaggedCount > 0 ? .sfWarning : .sfPrimaryFill))
         .disabled(viewModel.isCompleting)
     }
 }

@@ -151,10 +151,10 @@ struct InstallSurfaceCard: View {
             .background(currentStatus == status ? color.opacity(0.2) : Color.clear)
             .foregroundStyle(currentStatus == status ? color : .secondary)
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 12)
                     .stroke(currentStatus == status ? color : Color.secondary.opacity(0.3), lineWidth: 1)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
     }
@@ -184,10 +184,10 @@ struct InstallSurfaceCard: View {
                             .background(selectedResponsibility == resp ? responsibilityColor(resp).opacity(0.2) : Color.clear)
                             .foregroundStyle(selectedResponsibility == resp ? responsibilityColor(resp) : .secondary)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 8)
+                                RoundedRectangle(cornerRadius: 12)
                                     .stroke(selectedResponsibility == resp ? responsibilityColor(resp) : Color.secondary.opacity(0.3), lineWidth: 1)
                             )
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                 }

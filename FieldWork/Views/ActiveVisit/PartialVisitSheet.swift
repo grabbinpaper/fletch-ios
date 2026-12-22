@@ -14,7 +14,7 @@ struct PartialVisitSheet: View {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Partial Completion")
-                            .font(.title2.bold())
+                            .sfDisplay(22)
                         Text("Some surfaces weren't measured. Please provide a reason for each skipped surface.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)

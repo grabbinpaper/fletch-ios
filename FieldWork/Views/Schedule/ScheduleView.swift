@@ -53,11 +53,11 @@ struct ScheduleView: View {
                     } label: {
                         Text(day.title)
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(selected ? Color.sfSurface200 : Color.sfInk)
+                            .foregroundStyle(selected ? Color.sfOnFill : Color.sfInk)
                             .frame(maxWidth: .infinity)
                             .frame(height: 44)
-                            .background(selected ? Color.sfInk : Color.clear)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .background(selected ? Color.sfPrimaryFill : Color.clear)
+                            .clipShape(Capsule())
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -66,7 +66,7 @@ struct ScheduleView: View {
             }
             .padding(4)
             .background(Color.sfSurface300)
-            .clipShape(RoundedRectangle(cornerRadius: 9))
+            .clipShape(Capsule())
             .animation(.easeOut(duration: 0.15), value: appState.scheduleDay)
 
             Text(appState.scheduleDay.formatted)

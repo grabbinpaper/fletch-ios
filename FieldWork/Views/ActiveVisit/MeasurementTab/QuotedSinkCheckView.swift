@@ -348,7 +348,7 @@ struct YesNo: View {
         }
         .buttonStyle(.bordered)
         .tint(value == v ? .sfInk : .sfInkMuted)
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(value == v ? Color.sfInk : .clear, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(value == v ? Color.sfInk : .clear, lineWidth: 2))
     }
 }
 
@@ -417,9 +417,9 @@ struct HoleLayout: View {
             let quotedXs = Set((quoted.holes ?? []).map(\.x))
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.secondary, lineWidth: 1.5)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.08)))
                     .frame(width: sinkW, height: max(sinkH, 30))
                     .position(x: mid, y: holeY + 34 + max(sinkH, 30) / 2)
                 ForEach(positions, id: \.self) { x in

@@ -99,7 +99,7 @@ final class ScheduleViewModel {
 
         // Visits are booked to a technician (a one-person crew in Fletch); without one they'd just see "No jobs".
         if staffId != nil && appState.crewId == nil && error == nil {
-            self.error = "Your login isn't set up as a technician in Fletch yet, so no visits can show here. Ask the office to add you under Settings → Workforce."
+            self.error = "Your login isn't set up as a technician in StoneMotion yet, so no visits can show here. Ask the office to add you under Settings → Workforce."
         }
 
         // Always read from local cache

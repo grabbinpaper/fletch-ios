@@ -224,7 +224,7 @@ struct InstallPhotoTabView: View {
         selectedPhotoForDetail = nil
     }
 
-    private func filterChip(_ label: String, count: Int, isSelected: Bool, tint: Color = .sfInk, action: @escaping () -> Void) -> some View {
+    private func filterChip(_ label: String, count: Int, isSelected: Bool, tint: Color = .sfPrimaryFill, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(label)

@@ -87,15 +87,15 @@ private struct SitePhotoCell: View {
                     .resizable()
                     .aspectRatio(1, contentMode: .fill)
                     .clipped()
-                    .cornerRadius(8)
+                    .cornerRadius(12)
             } else if let uiImage = UIImage(contentsOfFile: photo.fileOnDisk) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(1, contentMode: .fill)
                     .clipped()
-                    .cornerRadius(8)
+                    .cornerRadius(12)
             } else {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 12)
                     .fill(Color.secondary.opacity(0.2))
                     .aspectRatio(1, contentMode: .fit)
                     .overlay {
@@ -248,7 +248,7 @@ private struct TagChip: View {
                 .font(.subheadline)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(isSelected ? Color.sfInk : Color.secondary.opacity(0.15), in: Capsule())
+                .background(isSelected ? Color.sfPrimaryFill : Color.secondary.opacity(0.15), in: Capsule())
                 .foregroundStyle(isSelected ? .sfOnFill : .primary)
         }
         .buttonStyle(.plain)

@@ -24,7 +24,7 @@ struct SignatureTabView: View {
                         .foregroundStyle(.sfInkMuted)
 
                     Text("Signature Link Sent")
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
 
                     Text("The customer will receive a link to review the visit summary and sign. You're all set — no action needed here.")
                         .font(.subheadline)
@@ -40,7 +40,7 @@ struct SignatureTabView: View {
                         .foregroundStyle(.sfInkMuted)
 
                     Text("Signature Required")
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
 
                     Text("After you complete this visit, the customer will receive a text or email with a link to review and sign. No on-device signature needed.")
                         .font(.subheadline)

@@ -301,7 +301,7 @@ private struct FilterChip: View {
     let label: String
     let count: Int
     let isSelected: Bool
-    var tint: Color = .sfInk
+    var tint: Color = .sfPrimaryFill
     let action: () -> Void
 
     var body: some View {

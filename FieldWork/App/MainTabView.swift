@@ -15,7 +15,7 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var appState = appState
 
-        // Teal marks only the selected tab; inside each tab, buttons and links are charcoal.
+        // The lime family marks only the selected tab; inside each tab, buttons and links are ink.
         TabView(selection: $appState.selectedTab) {
             Tab("Home", systemImage: "house.fill", value: AppTab.home) {
                 HomeView()

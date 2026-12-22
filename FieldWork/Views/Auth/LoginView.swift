@@ -20,18 +20,20 @@ struct LoginView: View {
 
             // Logo / Brand
             VStack(spacing: 8) {
-                SliceMark()
-                    .frame(width: SFLaunchView.markSize, height: SFLaunchView.markSize)
-                    .sfHeroMarkShadow()
+                ChevronMark(color: .sfAccent)
                     .sfBrandMark(brandNamespace)
-                    .padding(.bottom, 20)
+                    .frame(width: 132, height: 100)
+                    .padding(.bottom, 16)
 
-                Text("FieldWork")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Color.sfInk)
-                    .opacity(revealed ? 1 : 0)
-                    .offset(y: revealed || reduceMotion ? 0 : 6)
+                Group {
+                    SFWordmark(size: 40, color: .sfAccent)
+                    SFByline(size: 13, color: .white.opacity(0.72))
+                }
+                .opacity(revealed ? 1 : 0)
+                .offset(y: revealed || reduceMotion ? 0 : 6)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Fieldwork by StoneMotion")
 
             Spacer()
 
@@ -56,19 +58,15 @@ struct LoginView: View {
                         .foregroundStyle(.sfDanger)
                         .multilineTextAlignment(.center)
                 }
-
-                // Keeps its space so nothing jumps, but fades while the keyboard would clip it.
-                SFLogoLockup(markSize: 16)
-                    .padding(.top, 16)
-                    .opacity(focusedField == nil ? 1 : 0)
-                    .animation(.easeOut(duration: 0.15), value: focusedField)
             }
             .padding(.horizontal)
             .padding(.bottom, 24)
             .opacity(revealed ? 1 : 0)
             .offset(y: revealed || reduceMotion ? 0 : 12)
         }
-        .background(Color.sfSurface100.ignoresSafeArea())
+        .background(SFBrandBackground().ignoresSafeArea())
+        // Always on the black brand ground, so the controls take their dark-mode colors.
+        .environment(\.colorScheme, .dark)
         .onAppear {
             // Title and form follow the mark in once it has settled.
             withAnimation(.easeOut(duration: 0.35).delay(0.2)) {
@@ -107,7 +105,7 @@ struct LoginView: View {
                     Group {
                         if isSigningIn {
                             ProgressView()
-                                .tint(Color.sfSurface200)
+                                .tint(Color.sfInkMuted)
                         } else {
                             Text("Sign in")
                         }
@@ -142,7 +140,7 @@ struct LoginView: View {
             Group {
                 if isSigningIn {
                     ProgressView()
-                        .tint(Color.sfSurface200)
+                        .tint(Color.sfInkMuted)
                 } else {
                     Text("Verify")
                 }
@@ -209,7 +207,7 @@ struct LoginView: View {
     }
 }
 
-/// Text field on the login screen: surface-200 fill, border-strong outline, radius-md.
+/// Text field on the login screen: surface-200 fill, border-strong outline, 12pt corners.
 /// The focused field gets the brand focus ring: 2px accent-strong, 2px outside the field.
 private struct SFFieldStyle: ViewModifier {
     var isFocused = false
@@ -220,10 +218,10 @@ private struct SFFieldStyle: ViewModifier {
             .frame(height: 50)
             .foregroundStyle(Color.sfInk)
             .background(Color.sfSurface200)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.sfBorderStrong, lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfBorderStrong, lineWidth: 1))
             .overlay(
-                RoundedRectangle(cornerRadius: 9)
+                RoundedRectangle(cornerRadius: 15)
                     .stroke(Color.sfAccentStrong, lineWidth: 2)
                     .padding(-3)
                     .opacity(isFocused ? 1 : 0)

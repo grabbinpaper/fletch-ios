@@ -14,7 +14,7 @@ struct CompletionView: View {
                     // Summary header
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Visit Summary")
-                            .font(.title2.bold())
+                            .sfDisplay(22)
                         if let jobNumber = viewModel.booking.jobNumber {
                             Text("Job \(jobNumber)")
                                 .font(.subheadline)

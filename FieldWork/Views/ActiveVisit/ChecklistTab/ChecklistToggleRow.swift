@@ -33,7 +33,7 @@ struct ChecklistToggleRow: View {
                         }
                     ))
                     .labelsHidden()
-                    .tint(.sfInk)
+                    .tint(.sfPrimaryFill)
                 }
             }
 

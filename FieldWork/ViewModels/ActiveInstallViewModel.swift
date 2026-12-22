@@ -213,7 +213,7 @@ final class ActiveInstallViewModel {
     }
 
     var ctaColor: Color {
-        if allInstalled { return .sfInk }
+        if allInstalled { return .sfPrimaryFill }
         if flaggedCount > 0 { return .sfWarning }
         return .sfWarning
     }

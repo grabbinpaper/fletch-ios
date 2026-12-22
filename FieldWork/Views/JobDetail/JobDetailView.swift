@@ -127,7 +127,7 @@ struct JobDetailView: View {
             }
             .padding(10)
             .background(Color.sfWarning.opacity(0.1))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 
@@ -307,9 +307,8 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SFFilledButtonStyle())
                 .disabled(viewModel.isStartingVisit)
-                .foregroundStyle(Color.sfOnFill)
 
                 cantMakeItButton
 
@@ -333,9 +332,7 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.sfInk)
-                .foregroundStyle(Color.sfOnFill)
+                .buttonStyle(SFFilledButtonStyle())
                 .disabled(viewModel.isArrivingAtSite)
 
                 cantMakeItButton
@@ -350,8 +347,7 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(Color.sfOnFill)
+                .buttonStyle(SFFilledButtonStyle())
 
             case .completed:
                 Button { openActiveVisit() } label: {

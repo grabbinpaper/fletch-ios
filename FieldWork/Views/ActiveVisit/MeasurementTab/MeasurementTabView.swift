@@ -543,7 +543,7 @@ struct SurfaceMeasurementCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(String(format: "%.1f", sqft))
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
                         .foregroundStyle(.primary)
                 }
             }
@@ -760,7 +760,7 @@ struct PiecesSection: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(measurement.measuredSqft.map { String(format: "%.1f", $0) } ?? "—")
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
                 }
             }
         }
@@ -811,7 +811,7 @@ private struct PieceRow: View {
         }
         .padding(10)
         .background(Color.sfSurface300.opacity(0.5))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .onAppear {
             lengthText = piece.actualLengthIn.map { formatValue($0) } ?? ""
             widthText = piece.actualWidthIn.map { formatValue($0) } ?? ""

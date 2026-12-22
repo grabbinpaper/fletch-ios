@@ -218,7 +218,7 @@ struct ActiveVisitView: View {
             } else {
                 HStack {
                     ProgressView(value: viewModel.measurementProgress)
-                        .tint(.sfInk)
+                        .tint(.sfPrimaryFill)
                     HStack(spacing: 4) {
                         Text("\(viewModel.measuredCount)/\(viewModel.totalMeasurementCount) measured")
                             .font(.caption.monospacedDigit())
@@ -257,7 +257,7 @@ struct ActiveVisitView: View {
                         .frame(height: 50)
                 }
             }
-            .buttonStyle(SFFilledButtonStyle(fill: viewModel.isAllMeasured ? .sfInk : .sfWarning))
+            .buttonStyle(SFFilledButtonStyle(fill: viewModel.isAllMeasured ? .sfPrimaryFill : .sfWarning))
             .disabled(!viewModel.canComplete)
             .padding(.horizontal)
         }
