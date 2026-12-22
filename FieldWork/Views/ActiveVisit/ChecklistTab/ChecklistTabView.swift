@@ -233,7 +233,7 @@ struct ChecklistPassFailRow: View {
             if showNotes {
                 HStack {
                     TextField("Notes...", text: $notesText)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                         .font(.caption)
                     Button("Save") {
                         onNotesChange(notesText)
@@ -294,7 +294,7 @@ struct ChecklistTextRow: View {
                     .foregroundStyle(.secondary)
             } else {
                 TextField("Enter response...", text: $text, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .font(.caption)
                     .lineLimit(2...4)
                     .focused($isFocused)

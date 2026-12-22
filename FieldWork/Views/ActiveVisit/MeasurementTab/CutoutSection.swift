@@ -70,7 +70,7 @@ private struct QuotedSinkRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text("Sink").font(.subheadline.bold())
-                        StatusBadge(text: "Sink sheet v\(cutout.sinkSheetVersion ?? 1)", color: .sfInkMuted)
+                        StatusBadge(text: "Sink sheet v\(cutout.sinkSheetVersion ?? 1)")
                         if q?.needsSink == true {
                             if cutout.checkedAt == nil {
                                 StatusBadge(text: "Record on site", color: .sfWarning)

@@ -182,6 +182,7 @@ struct ActiveInstallView: View {
                     .font(.caption2)
                     .foregroundStyle(.sfWarning)
             }
+            .padding(.horizontal, 6)
         case .idle:
             EmptyView()
         }
@@ -192,7 +193,7 @@ struct ActiveInstallView: View {
             // Progress summary
             HStack {
                 ProgressView(value: viewModel.surfaceProgress)
-                    .tint(.sfInk)
+                    .tint(.sfPrimaryFill)
                 HStack(spacing: 4) {
                     Text("\(viewModel.confirmedCount)/\(viewModel.totalSurfaceCount) confirmed")
                         .font(.caption.monospacedDigit())
@@ -214,12 +215,10 @@ struct ActiveInstallView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(viewModel.ctaColor)
-            .foregroundStyle(Color.sfOnFill)
+            .buttonStyle(SFFilledButtonStyle())
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .sfBottomBar()
     }
 }

@@ -4,6 +4,8 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Fieldwork</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,20 +23,24 @@
 	<key>CLERK_PUBLISHABLE_KEY</key>
 	<string>$(CLERK_PUBLISHABLE_KEY)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>FieldWork needs camera access to take photos of job sites and surfaces.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FieldWork records where you are when you start, arrive at and finish a visit, and on each photo, so the office knows the work was done on site. Only while you are using the app.</string>
+	<string>Fieldwork needs camera access to take photos of job sites and surfaces.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>VisitProof</key>
-		<string>FieldWork needs your precise location to record that this visit happened at the job site.</string>
+		<string>Fieldwork needs your precise location to record that this visit happened at the job site.</string>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Fieldwork records where you are when you start, arrive at and finish a visit, and on each photo, so the office knows the work was done on site. Only while you are using the app.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>FieldWork needs photo library access to attach existing photos to jobs.</string>
+	<string>Fieldwork needs photo library access to attach existing photos to jobs.</string>
 	<key>SUPABASE_ANON_KEY</key>
 	<string>$(SUPABASE_ANON_KEY)</string>
 	<key>SUPABASE_HOST</key>
 	<string>$(SUPABASE_HOST)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Sora.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

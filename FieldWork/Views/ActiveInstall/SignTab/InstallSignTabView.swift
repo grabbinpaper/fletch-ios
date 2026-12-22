@@ -140,8 +140,8 @@ struct InstallSignTabView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 120)
             .padding(.horizontal, 8)
-            .foregroundStyle(selected ? Color.sfSurface200 : Color.sfInk)
-            .background(selected ? Color.sfInk : Color.sfSurface200)
+            .foregroundStyle(selected ? Color.sfOnFill : Color.sfInk)
+            .background(selected ? Color.sfPrimaryFill : Color.sfSurface200)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
@@ -175,7 +175,7 @@ struct InstallSignTabView: View {
                     .frame(maxHeight: 120)
                     .padding()
                     .background(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
             // Start over button
@@ -212,9 +212,9 @@ struct InstallSignTabView: View {
             }
             .frame(height: sizeClass == .regular ? 360 : 200)
             .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
             )
 
@@ -235,7 +235,7 @@ struct InstallSignTabView: View {
 
             // Customer name
             TextField("Customer name", text: $viewModel.signatureName)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
 
             // Save the signature (the visit is finished with the button at the bottom)
             Button {
@@ -252,9 +252,7 @@ struct InstallSignTabView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.sfInk)
-            .foregroundStyle(Color.sfOnFill)
+            .buttonStyle(SFFilledButtonStyle())
             .disabled(viewModel.signatureImage == nil
                       || viewModel.signatureName.trimmingCharacters(in: .whitespaces).isEmpty)
         }
@@ -337,9 +335,8 @@ struct InstallSignTabView: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SFFilledButtonStyle())
                 .disabled(viewModel.isSendingLink || viewModel.linkTargets.isEmpty)
-                .foregroundStyle(Color.sfOnFill)
 
                 if let err = viewModel.signoffError {
                     Text(err)
@@ -383,7 +380,7 @@ struct InstallSignTabView: View {
                         .textContentType(keyboard == .phonePad ? .telephoneNumber : .emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                     Text("A number or email that isn't on file goes on the customer's record for the office to confirm.")
                         .font(.caption)
                         .foregroundStyle(.sfWarning)
@@ -400,8 +397,12 @@ struct InstallSignTabView: View {
                     }
                 } else {
                     HStack {
+                        // One line: wrapping puts a hyphen in the address that isn't there.
                         Text(address.wrappedValue)
                             .font(.subheadline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .truncationMode(.middle)
                         Spacer()
                         Button("Send somewhere else") { isEditing.wrappedValue = true }
                             .font(.caption)

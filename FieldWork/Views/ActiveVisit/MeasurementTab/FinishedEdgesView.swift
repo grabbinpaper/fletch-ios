@@ -36,9 +36,9 @@ struct FinishedEdgesView: View {
                                 .font(.caption.bold())
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
-                                .background(isSelected ? Color.sfInk : Color.sfSurface300)
+                                .background(isSelected ? Color.sfPrimaryFill : Color.sfSurface300)
                                 .foregroundStyle(isSelected ? .sfOnFill : .primary)
-                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
                     }
                 }

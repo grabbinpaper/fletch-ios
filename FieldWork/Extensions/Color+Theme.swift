@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Legacy names, kept so existing call sites keep compiling.
-// New code should use the StoneFlow tokens in Theme/StoneFlowTheme.swift.
+// New code should use the StoneMotion tokens in Theme/StoneMotionTheme.swift.
 extension Color {
     static let fieldWorkPrimary = Color.sfAccentStrong
     static let fieldWorkSuccess = Color.sfSuccess

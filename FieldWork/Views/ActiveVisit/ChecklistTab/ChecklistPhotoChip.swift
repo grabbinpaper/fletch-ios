@@ -31,7 +31,7 @@ struct ChecklistPhotoChip: View {
         if photoCount > 0 {
             return .sfSurface300
         } else if isRequired {
-            return .sfWarning.opacity(0.15)
+            return .sfSurface300
         }
         return .secondary.opacity(0.1)
     }

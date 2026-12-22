@@ -113,9 +113,7 @@ struct HomeView: View {
             }
             .padding(16)
             .frame(minHeight: 64)
-            .background(Color.sfAccentTint)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfSuccess.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         }
         .buttonStyle(.plain)
         .accessibilityHint("Dismisses")
@@ -265,7 +263,7 @@ struct HomeView: View {
                     .font(.title2)
                     .foregroundStyle(Color.sfSuccess)
                 Text("Day done")
-                    .font(.title2.bold())
+                    .sfDisplay(22)
                     .foregroundStyle(Color.sfInk)
             }
 
@@ -317,7 +315,7 @@ struct HomeView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(booking.customerName ?? booking.jobNumber ?? "Job")
-                    .font(.title2.bold())
+                    .sfDisplay(22)
                     .foregroundStyle(Color.sfInk)
                 if !booking.fullAddress.isEmpty {
                     Text(booking.fullAddress)
@@ -350,7 +348,7 @@ struct HomeView: View {
             }
         }
         .padding(20)
-        .sfCard()
+        .sfBrandCard()
     }
 
     private func heroButtonLabel(_ title: String) -> some View {
@@ -405,7 +403,7 @@ struct HomeView: View {
     /// Visit type, surface count, and priority when it isn't standard.
     private func jobTags(_ booking: CachedBooking) -> some View {
         HStack(spacing: 8) {
-            StatusBadge(text: booking.isInstallVisit ? "Install" : "Template", color: .sfInkMuted)
+            StatusBadge(text: booking.isInstallVisit ? "Install" : "Template")
             if booking.priority != "standard" {
                 StatusBadge(
                     text: booking.priority.capitalized,
@@ -419,7 +417,7 @@ struct HomeView: View {
     }
 }
 
-/// Brand progress bar: ink on a surface-300 track.
+/// Brand progress bar: primary fill on a surface-300 track.
 private struct ProgressBar: View {
     let fraction: Double
 
@@ -428,7 +426,7 @@ private struct ProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.sfSurface300)
                 Capsule()
-                    .fill(Color.sfInk)
+                    .fill(Color.sfPrimaryFill)
                     .frame(width: geo.size.width * min(max(fraction, 0), 1))
             }
         }

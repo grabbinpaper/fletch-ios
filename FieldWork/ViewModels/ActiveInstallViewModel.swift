@@ -212,12 +212,6 @@ final class ActiveInstallViewModel {
         }
     }
 
-    var ctaColor: Color {
-        if allInstalled { return .sfInk }
-        if flaggedCount > 0 { return .sfWarning }
-        return .sfWarning
-    }
-
     // MARK: - Draft Auto-Save
 
     func markDraftDirty(context: ModelContext) {

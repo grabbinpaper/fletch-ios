@@ -42,6 +42,7 @@ struct InstallCompletionView: View {
                 }
                 .padding()
             }
+            .sfScreenBackground()
             .navigationTitle("Complete Visit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -172,7 +173,7 @@ struct InstallCompletionView: View {
                             if let resp = status?.responsibility {
                                 Text(resp == "fabricator" ? "Our Issue" : "Customer Issue")
                                     .font(.caption)
-                                    .foregroundStyle(resp == "fabricator" ? .sfDanger : .sfWarning)
+                                    .foregroundStyle(.sfInkMuted)
                             }
                             if let reason = viewModel.issueReason(id: status?.reasonCode) {
                                 Text(reason.label)
@@ -192,8 +193,7 @@ struct InstallCompletionView: View {
             }
         }
         .padding()
-        .background(Color.sfWarning.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .sfNotice()
     }
 
     // MARK: - Unmarked Surfaces
@@ -213,8 +213,7 @@ struct InstallCompletionView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background((viewModel.moreInstallDays ? Color.secondary : Color.sfDanger).opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .sfNotice()
     }
 
     // MARK: - Result (after finishing)
@@ -282,7 +281,7 @@ struct InstallCompletionView: View {
                 .foregroundStyle(.secondary)
 
             TextField("Any additional notes...", text: $viewModel.completionNotes, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
                 .lineLimit(3...6)
         }
         .padding()
@@ -313,9 +312,7 @@ struct InstallCompletionView: View {
                     .frame(height: 50)
             }
         }
-        .buttonStyle(.borderedProminent)
-        .tint(viewModel.flaggedCount > 0 ? .sfWarning : .sfInk)
-        .foregroundStyle(Color.sfOnFill)
+        .buttonStyle(SFFilledButtonStyle())
         .disabled(viewModel.isCompleting)
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Tells the tech when FieldWork can't record where they are (location off, or approximate only),
-/// with a button straight to FieldWork's page in Settings. Shown on Home and the visit screens.
+/// Tells the tech when Fieldwork can't record where they are (location off, or approximate only),
+/// with a button straight to Fieldwork's page in Settings. Shown on Home and the visit screens.
 /// Nothing is blocked (Matt, Dec 5); the visit records "no location" and the office sees it.
 struct LocationBanner: View {
     @Environment(AppState.self) private var appState
@@ -24,21 +24,19 @@ struct LocationBanner: View {
                     .accessibilityIdentifier("openLocationSettings")
             }
             .padding(.horizontal, 14)
-            .background(Color.sfDanger.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfDanger.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         } else if location.needsAttention {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: location.isOff ? "location.slash.fill" : "location.circle")
                     .font(.title2)
                     .foregroundStyle(Color.sfDanger)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(location.isOff ? "Location is off for FieldWork" : "Location is set to approximate")
+                    Text(location.isOff ? "Location is off for Fieldwork" : "Location is set to approximate")
                         .font(.headline)
                         .foregroundStyle(Color.sfInk)
                     Text(location.isOff
-                         ? "Each visit records where it happened. Turn on Location (While Using the App) for FieldWork."
-                         : "Each visit records where it happened. Turn on Precise Location for FieldWork.")
+                         ? "Each visit records where it happened. Turn on Location (While Using the App) for Fieldwork."
+                         : "Each visit records where it happened. Turn on Precise Location for Fieldwork.")
                         .font(.subheadline)
                         .foregroundStyle(Color.sfInkMuted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -50,9 +48,7 @@ struct LocationBanner: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
-            .background(Color.sfDanger.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.sfDanger.opacity(0.3), lineWidth: 1))
+            .sfNotice()
         }
     }
 }
@@ -92,7 +88,7 @@ private struct LocationOffAlert: ViewModifier {
             Button("Open Settings") { LocationManager.openSettings() }
             Button("Not Now", role: .cancel) {}
         } message: {
-            Text("That step was saved without your location, and the office will see \"no location\" on the visit. FieldWork needs Location (While Using the App) to record where each visit happens.")
+            Text("That step was saved without your location, and the office will see \"no location\" on the visit. Fieldwork needs Location (While Using the App) to record where each visit happens.")
         }
     }
 }

@@ -386,10 +386,10 @@ struct SurfaceMeasurementCard: View {
                     } label: {
                         Text("Undo")
                             .font(.caption.bold())
-                            .foregroundStyle(.sfWarning)
+                            .foregroundStyle(.sfInk)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(.sfWarning.opacity(0.12))
+                            .background(Color.sfSurface300)
                             .clipShape(Capsule())
                     }
                 }
@@ -503,7 +503,7 @@ struct SurfaceMeasurementCard: View {
                 HStack(spacing: 4) {
                     TextField("0", text: $lengthText)
                         .keyboardType(.decimalPad)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                         .frame(maxWidth: 80)
                         .disabled(isReadOnly)
                         .onChange(of: lengthText) { _, new in
@@ -521,7 +521,7 @@ struct SurfaceMeasurementCard: View {
                 HStack(spacing: 4) {
                     TextField("0", text: $widthText)
                         .keyboardType(.decimalPad)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                         .frame(maxWidth: 80)
                         .disabled(isReadOnly)
                         .onChange(of: widthText) { _, new in
@@ -543,7 +543,7 @@ struct SurfaceMeasurementCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(String(format: "%.1f", sqft))
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
                         .foregroundStyle(.primary)
                 }
             }
@@ -573,7 +573,7 @@ struct SurfaceMeasurementCard: View {
             HStack(spacing: 4) {
                 TextField("0", text: $overhangText)
                     .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .frame(maxWidth: 80)
                     .disabled(isReadOnly)
                     .onChange(of: overhangText) {
@@ -627,7 +627,7 @@ struct SurfaceMeasurementCard: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             TextField("Notes...", text: $notesText, axis: .vertical)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
                 .lineLimit(2...4)
                 .disabled(isReadOnly)
                 .onChange(of: notesText) {
@@ -760,7 +760,7 @@ struct PiecesSection: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(measurement.measuredSqft.map { String(format: "%.1f", $0) } ?? "—")
-                        .font(.title3.bold())
+                        .sfDisplay(19, relativeTo: .title3)
                 }
             }
         }
@@ -811,7 +811,7 @@ private struct PieceRow: View {
         }
         .padding(10)
         .background(Color.sfSurface300.opacity(0.5))
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .onAppear {
             lengthText = piece.actualLengthIn.map { formatValue($0) } ?? ""
             widthText = piece.actualWidthIn.map { formatValue($0) } ?? ""
@@ -828,7 +828,7 @@ private struct PieceRow: View {
                 .foregroundStyle(.secondary)
             TextField("0", text: text)
                 .keyboardType(.decimalPad)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(SFTextFieldStyle())
                 .frame(maxWidth: 90)
                 .disabled(isReadOnly)
                 .onChange(of: text.wrappedValue) { _, new in

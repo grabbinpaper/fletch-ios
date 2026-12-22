@@ -172,7 +172,7 @@ struct QuotedSinkCheckView: View {
                             .keyboardType(.numbersAndPunctuation)
                             .accessibilityIdentifier("cutoutDepth")
                     }
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .disabled(isReadOnly)
                     .onChange(of: widthText) { check.measuredWidth = Inches.parse(widthText) }
                     .onChange(of: depthText) { check.measuredDepth = Inches.parse(depthText) }
@@ -297,7 +297,7 @@ struct CabinetField: View {
                 TextField("Width", text: $text)
                     .keyboardType(.numbersAndPunctuation)
                     .multilineTextAlignment(.trailing)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .frame(width: 96)
                     .accessibilityLabel("Sink base cabinet width, inches")
                     .accessibilityIdentifier("cabinetWidth")
@@ -348,7 +348,7 @@ struct YesNo: View {
         }
         .buttonStyle(.bordered)
         .tint(value == v ? .sfInk : .sfInkMuted)
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(value == v ? Color.sfInk : .clear, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(value == v ? Color.sfInk : .clear, lineWidth: 2))
     }
 }
 
@@ -400,7 +400,7 @@ struct HoleLayout: View {
     let placing: String?
     let disabled: Bool
 
-    private static let colors: [Color] = [.sfAccentStrong, .sfInfo, .sfWarning, .sfDanger, .sfInkMuted, .sfInk]
+    private static let colors: [Color] = [.sfInk, .sfInfo, .sfWarning, .sfDanger, .sfInkMuted, .sfSuccess]
     private func color(_ use: String) -> Color {
         Self.colors[max(0, uses.firstIndex { $0.use == use } ?? 0) % Self.colors.count]
     }
@@ -417,9 +417,9 @@ struct HoleLayout: View {
             let quotedXs = Set((quoted.holes ?? []).map(\.x))
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: 12)
                     .stroke(Color.secondary, lineWidth: 1.5)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.08)))
                     .frame(width: sinkW, height: max(sinkH, 30))
                     .position(x: mid, y: holeY + 34 + max(sinkH, 30) / 2)
                 ForEach(positions, id: \.self) { x in
