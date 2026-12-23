@@ -137,7 +137,7 @@ struct ScheduleService: Codable {
     let visitTypeCode: String?
     /// Install visits: another install day is still booked for this job after this one.
     let moreInstallDays: Bool?
-    /// Template visits: "tape" (sizes typed here) or "laser" (sizes come from the laser file the office uploads).
+    /// Template visits: "tape" (sizes typed here) or "laser" (sizes come from the laser files the tech adds on the web).
     let measuredWith: String?
 
     enum CodingKeys: String, CodingKey {

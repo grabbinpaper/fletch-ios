@@ -100,7 +100,7 @@ struct MeasurementTabView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Measured by laser", systemImage: "scope")
                 .font(.headline)
-            Text("No sizes to type. The office adds the laser file and the sizes come from it.")
+            Text("No sizes to type. Add the laser’s files in Stoneflow on the laser’s computer, under Laser Files. The sizes come from them.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Text("Still needed: photos of each surface, and the brand and model of anything the customer is supplying (sink, faucet, cooktop, soap dispenser) with a photo of its label or box.")

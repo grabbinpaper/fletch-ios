@@ -304,7 +304,7 @@ final class CachedBooking: Hashable {
     /// The service's visit type decides it (set per shop in Settings), never the service's name.
     var isInstallVisit: Bool { visitTypeCode == "INST" }
 
-    /// Templated with a laser: no sizes typed on the phone; the office uploads the laser's file.
+    /// Templated with a laser: no sizes typed on the phone; the tech adds the laser's files on the web (Laser Files).
     var isLaserVisit: Bool { measuredWith == "laser" && !isInstallVisit }
 
     /// Who helps on this visit, e.g. "2 helpers (Joe, Sam)"; nil when nobody is booked to help.
