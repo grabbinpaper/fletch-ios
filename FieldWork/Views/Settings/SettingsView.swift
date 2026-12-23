@@ -79,9 +79,9 @@ struct SettingsView: View {
                         Text("Sign out")
                     }
                 } footer: {
-                    VStack(spacing: 8) {
-                        SFLogoLockup(markSize: 18)
-                        Text("FieldWork \(appVersion)")
+                    VStack(spacing: 12) {
+                        SFLogoLockup(nameSize: 26, showsByline: true)
+                        Text("Version \(appVersion)")
                             .font(.caption)
                             .foregroundStyle(Color.sfInkMuted)
                     }

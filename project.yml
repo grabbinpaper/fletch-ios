@@ -1,6 +1,6 @@
 name: FieldWork
 options:
-  bundleIdPrefix: com.stoneflow
+  bundleIdPrefix: com.stonemotion
   deploymentTarget:
     iOS: "26.0"
   xcodeVersion: "16.0"
@@ -25,7 +25,7 @@ targets:
       - FieldWork
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.stoneflow.fieldwork
+        PRODUCT_BUNDLE_IDENTIFIER: com.stonemotion.fieldwork
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         PRODUCT_NAME: FieldWork
@@ -43,17 +43,20 @@ targets:
     info:
       path: FieldWork/Resources/Info.plist
       properties:
+        CFBundleDisplayName: Fieldwork
+        UIAppFonts:
+          - Sora.ttf
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations~iphone:
           - UIInterfaceOrientationPortrait
-        NSCameraUsageDescription: "FieldWork needs camera access to take photos of job sites and surfaces."
-        NSLocationWhenInUseUsageDescription: "FieldWork records where you are when you start, arrive at and finish a visit, and on each photo, so the office knows the work was done on site. Only while you are using the app."
+        NSCameraUsageDescription: "Fieldwork needs camera access to take photos of job sites and surfaces."
+        NSLocationWhenInUseUsageDescription: "Fieldwork records where you are when you start, arrive at and finish a visit, and on each photo, so the office knows the work was done on site. Only while you are using the app."
         NSLocationTemporaryUsageDescriptionDictionary:
-          VisitProof: "FieldWork needs your precise location to record that this visit happened at the job site."
-        NSPhotoLibraryUsageDescription: "FieldWork needs photo library access to attach existing photos to jobs."
+          VisitProof: "Fieldwork needs your precise location to record that this visit happened at the job site."
+        NSPhotoLibraryUsageDescription: "Fieldwork needs photo library access to attach existing photos to jobs."
         SUPABASE_HOST: "$(SUPABASE_HOST)"
         CLERK_PUBLISHABLE_KEY: "$(CLERK_PUBLISHABLE_KEY)"
         SUPABASE_ANON_KEY: "$(SUPABASE_ANON_KEY)"

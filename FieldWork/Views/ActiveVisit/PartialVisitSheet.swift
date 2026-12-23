@@ -14,7 +14,7 @@ struct PartialVisitSheet: View {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Partial Completion")
-                            .font(.title2.bold())
+                            .sfDisplay(22)
                         Text("Some surfaces weren't measured. Please provide a reason for each skipped surface.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
@@ -28,15 +28,14 @@ struct PartialVisitSheet: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Return visit required")
                                 .font(.subheadline.bold())
-                                .foregroundStyle(.sfWarning)
                             Text("The office will schedule a return visit for skipped surfaces.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
-                    .background(Color.sfWarning.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .sfNotice()
 
                     CompletionBlockersBox(viewModel: viewModel)
 
@@ -58,6 +57,7 @@ struct PartialVisitSheet: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                         .background(Color.secondary.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -68,7 +68,7 @@ struct PartialVisitSheet: View {
                         Text("Completion Notes")
                             .font(.subheadline.bold())
                         TextField("Any additional notes...", text: $viewModel.completionNotes, axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .lineLimit(3...6)
                     }
 
@@ -99,7 +99,7 @@ struct PartialVisitSheet: View {
                                 .frame(height: 50)
                         }
                     }
-                    .buttonStyle(SFFilledButtonStyle(fill: .sfWarning))
+                    .buttonStyle(SFFilledButtonStyle())
                     .disabled(viewModel.isCompleting || !viewModel.allSkippedHaveReasons || !viewModel.completionBlockers.isEmpty)
 
                     if !viewModel.allSkippedHaveReasons {
@@ -116,6 +116,7 @@ struct PartialVisitSheet: View {
                 }
                 .padding()
             }
+            .sfScreenBackground()
             .navigationTitle("Partial Visit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -170,7 +171,7 @@ private struct SurfaceSkipRow: View {
                     }
                 }
                 .pickerStyle(.menu)
-                .tint(.sfWarning)
+                .tint(.sfInk)
             }
         }
         .padding()

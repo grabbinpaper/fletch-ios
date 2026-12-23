@@ -37,7 +37,7 @@ struct SeamLocationEditor: View {
                         .foregroundStyle(.secondary)
                     TextField("inches", text: $newSeamText)
                         .keyboardType(.decimalPad)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(SFTextFieldStyle())
                         .frame(maxWidth: 80)
                     Button {
                         let trimmed = newSeamText.trimmingCharacters(in: .whitespaces)

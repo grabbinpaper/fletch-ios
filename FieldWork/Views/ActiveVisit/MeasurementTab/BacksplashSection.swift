@@ -75,7 +75,7 @@ private struct BacksplashMeasurementRow: View {
                     .font(.subheadline.bold())
                 StatusBadge(
                     text: bm.source == "quoted" ? "Quoted" : "Field",
-                    color: bm.source == "quoted" ? .sfInkMuted : .sfInfo
+                    color: bm.source == "quoted" ? nil : .sfInfo
                 )
                 Spacer()
                 if let onRemove, !isReadOnly {
@@ -102,7 +102,7 @@ private struct BacksplashMeasurementRow: View {
                     HStack(spacing: 2) {
                         TextField("0", text: $heightText)
                             .keyboardType(.decimalPad)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .frame(maxWidth: 60)
                             .disabled(isReadOnly)
                             .onChange(of: heightText) { _, new in
@@ -128,7 +128,7 @@ private struct BacksplashMeasurementRow: View {
                     HStack(spacing: 2) {
                         TextField("0", text: $lengthText)
                             .keyboardType(.decimalPad)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(SFTextFieldStyle())
                             .frame(maxWidth: 60)
                             .disabled(isReadOnly)
                             .onChange(of: lengthText) { _, new in

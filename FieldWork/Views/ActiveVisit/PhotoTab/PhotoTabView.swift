@@ -51,7 +51,7 @@ struct PhotoTabView: View {
 
         let site = sitePhotos
         if !site.isEmpty {
-            groups.append((key: "site", title: "Site", icon: "mappin.circle.fill", tint: .sfWarning, photos: site))
+            groups.append((key: "site", title: "Site", icon: "mappin.circle.fill", tint: .sfInkMuted, photos: site))
         }
 
         for surface in viewModel.booking.surfaces {
@@ -78,8 +78,7 @@ struct PhotoTabView: View {
                     FilterChip(
                         label: "Site",
                         count: photoCount(for: .site),
-                        isSelected: photoFilter == .site,
-                        tint: .sfWarning
+                        isSelected: photoFilter == .site
                     ) {
                         photoFilter = .site
                     }
@@ -98,7 +97,7 @@ struct PhotoTabView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 8)
             }
-            .background(.bar)
+            .background(Color.sfSurface100)
 
             // Sync status banner
             if unsyncedCount > 0 {
@@ -111,7 +110,7 @@ struct PhotoTabView: View {
                 .foregroundStyle(.sfWarning)
                 .padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
-                .background(.sfWarning.opacity(0.1))
+                .background(Color.sfSurface300)
             }
 
             // Photo content
@@ -219,7 +218,7 @@ struct PhotoTabView: View {
             // Surface picker — site photo if no surface selected
             HStack(spacing: 8) {
                 Image(systemName: selectedSurfaceId == nil ? "mappin.circle.fill" : "square.stack.3d.up")
-                    .foregroundStyle(selectedSurfaceId == nil ? .sfWarning : .sfInk)
+                    .foregroundStyle(.sfInk)
                     .font(.subheadline)
 
                 Picker("Surface", selection: $selectedSurfaceId) {
@@ -259,7 +258,7 @@ struct PhotoTabView: View {
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .sfBottomBar()
     }
 
     // MARK: - Helpers
@@ -301,7 +300,7 @@ private struct FilterChip: View {
     let label: String
     let count: Int
     let isSelected: Bool
-    var tint: Color = .sfInk
+    var tint: Color = .sfPrimaryFill
     let action: () -> Void
 
     var body: some View {
@@ -353,7 +352,7 @@ struct PhotoThumbnail: View {
         .overlay(alignment: .topLeading) {
             HStack(spacing: 2) {
                 if photo.surfaceId == nil {
-                    categoryBadge(icon: "mappin.circle.fill", color: .sfWarning)
+                    categoryBadge(icon: "mappin.circle.fill", color: .sfInkMuted)
                 }
                 if photo.hasAnnotations {
                     categoryBadge(icon: "pencil.tip.crop.circle.fill", color: .sfInkMuted)
@@ -442,7 +441,7 @@ struct PhotoDetailView: View {
                     HStack {
                         Image(systemName: selectedSurfaceId == nil ? "mappin.circle.fill" : "square.stack.3d.up")
                             .font(.caption)
-                            .foregroundStyle(selectedSurfaceId == nil ? .sfWarning : .sfInk)
+                            .foregroundStyle(.sfInk)
 
                         Picker("Surface", selection: $selectedSurfaceId) {
                             Text("Site").tag(nil as UUID?)
@@ -472,14 +471,14 @@ struct PhotoDetailView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "mappin.circle.fill")
                                     .font(.caption2)
-                                    .foregroundStyle(.sfWarning)
+                                    .foregroundStyle(.sfInkMuted)
                                 ForEach(tags, id: \.self) { tag in
                                     Text(tag)
                                         .font(.caption2)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
-                                        .background(.sfWarning.opacity(0.15))
-                                        .foregroundStyle(.sfWarning)
+                                        .background(Color.sfSurface300)
+                                        .foregroundStyle(.sfInk)
                                         .clipShape(Capsule())
                                 }
                             }
@@ -514,7 +513,7 @@ struct PhotoDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding()
-                .background(.bar)
+                .sfBottomBar()
             }
             .navigationTitle("Photo")
             .navigationBarTitleDisplayMode(.inline)

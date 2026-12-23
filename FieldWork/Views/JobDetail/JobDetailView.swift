@@ -58,19 +58,14 @@ struct JobDetailView: View {
     // MARK: - Job Header
 
     private var jobHeader: some View {
-        HStack {
+        // What and when lead, so the card never has an empty left side on an ordinary job.
+        HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    if viewModel.booking.priority != "standard" {
-                        StatusBadge(text: viewModel.booking.priority.capitalized,
-                                    color: .sfWarning)
-                    }
-                    if let type = viewModel.booking.constructionType {
-                        Text(type.replacingOccurrences(of: "_", with: " ").capitalized)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Text(viewModel.booking.serviceName)
+                    .font(.headline)
+                Text(viewModel.booking.startDatetime.formatted(date: .omitted, time: .shortened))
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.sfInkMuted)
                 if let helpers = viewModel.booking.helpersText {
                     Label(helpers, systemImage: "person.2.fill")
                         .font(.subheadline)
@@ -80,12 +75,16 @@ struct JobDetailView: View {
 
             Spacer()
 
-            VStack(alignment: .trailing) {
-                Text(viewModel.booking.serviceName)
-                    .font(.subheadline.bold())
-                Text(viewModel.booking.startDatetime.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .trailing, spacing: 6) {
+                if viewModel.booking.priority != "standard" {
+                    StatusBadge(text: viewModel.booking.priority.capitalized,
+                                color: viewModel.booking.priority == "rush" ? .sfWarning : .sfDanger)
+                }
+                if let type = viewModel.booking.constructionType {
+                    Text(type.replacingOccurrences(of: "_", with: " ").capitalized)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .padding()
@@ -125,9 +124,8 @@ struct JobDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(10)
-            .background(Color.sfWarning.opacity(0.1))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .padding(16)
+            .sfNotice()
         }
     }
 
@@ -282,7 +280,7 @@ struct JobDetailView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(.bar)
+        .sfBottomBar()
     }
 
     private var visitActions: some View {
@@ -307,9 +305,8 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SFFilledButtonStyle())
                 .disabled(viewModel.isStartingVisit)
-                .foregroundStyle(Color.sfOnFill)
 
                 cantMakeItButton
 
@@ -333,9 +330,7 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.sfInk)
-                .foregroundStyle(Color.sfOnFill)
+                .buttonStyle(SFFilledButtonStyle())
                 .disabled(viewModel.isArrivingAtSite)
 
                 cantMakeItButton
@@ -350,8 +345,7 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(Color.sfOnFill)
+                .buttonStyle(SFFilledButtonStyle())
 
             case .completed:
                 Button { openActiveVisit() } label: {
@@ -363,7 +357,7 @@ struct JobDetailView: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SFSecondaryButtonStyle())
 
             case .blocked:
                 HStack(spacing: 10) {
@@ -391,12 +385,10 @@ struct JobDetailView: View {
     private var cantMakeItButton: some View {
         Button { showBlockedSheet = true } label: {
             Label("Can't Make It", systemImage: "nosign")
-                .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity)
-                .frame(height: 44)
+                .frame(height: 50)
         }
-        .buttonStyle(.bordered)
-        .tint(.primary)
+        .buttonStyle(SFSecondaryButtonStyle())
     }
 
     private func openActiveVisit() {

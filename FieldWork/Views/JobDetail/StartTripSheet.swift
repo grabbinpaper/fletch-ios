@@ -67,7 +67,7 @@ struct StartTripSheet: View {
                             Spacer()
                         }
                     }
-                    .listRowBackground(Color.sfInk)
+                    .listRowBackground(Color.sfPrimaryFill)
                     .foregroundStyle(.sfOnFill)
                 }
             }

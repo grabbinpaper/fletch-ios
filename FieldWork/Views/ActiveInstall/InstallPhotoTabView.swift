@@ -43,7 +43,7 @@ struct InstallPhotoTabView: View {
         var groups: [(key: String, title: String, icon: String, tint: Color, photos: [CachedPhoto])] = []
         let site = sitePhotos
         if !site.isEmpty {
-            groups.append((key: "site", title: "Site", icon: "mappin.circle.fill", tint: .sfWarning, photos: site))
+            groups.append((key: "site", title: "Site", icon: "mappin.circle.fill", tint: .sfInkMuted, photos: site))
         }
         for surface in viewModel.booking.surfaces {
             let surfacePhotos = viewModel.photos.filter { $0.surfaceId == surface.surfaceId }
@@ -62,7 +62,7 @@ struct InstallPhotoTabView: View {
                     filterChip("All", count: photoCount(for: .all), isSelected: photoFilter == .all) {
                         photoFilter = .all
                     }
-                    filterChip("Site", count: photoCount(for: .site), isSelected: photoFilter == .site, tint: .sfWarning) {
+                    filterChip("Site", count: photoCount(for: .site), isSelected: photoFilter == .site) {
                         photoFilter = .site
                     }
                     ForEach(viewModel.booking.surfaces, id: \.surfaceId) { surface in
@@ -75,7 +75,7 @@ struct InstallPhotoTabView: View {
                 .padding(.horizontal)
                 .padding(.vertical, 8)
             }
-            .background(.bar)
+            .background(Color.sfSurface100)
 
             if unsyncedCount > 0 {
                 HStack(spacing: 6) {
@@ -87,7 +87,7 @@ struct InstallPhotoTabView: View {
                 .foregroundStyle(.sfWarning)
                 .padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
-                .background(.sfWarning.opacity(0.1))
+                .background(Color.sfSurface300)
             }
 
             ScrollView {
@@ -172,7 +172,7 @@ struct InstallPhotoTabView: View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: selectedSurfaceId == nil ? "mappin.circle.fill" : "square.stack.3d.up")
-                    .foregroundStyle(selectedSurfaceId == nil ? .sfWarning : .sfInk)
+                    .foregroundStyle(.sfInk)
                     .font(.subheadline)
                 Picker("Surface", selection: $selectedSurfaceId) {
                     Text("Site Photo").tag(nil as UUID?)
@@ -210,7 +210,7 @@ struct InstallPhotoTabView: View {
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .background(.bar)
+        .sfBottomBar()
     }
 
     private func deletePhoto(_ photo: CachedPhoto) {
@@ -224,7 +224,7 @@ struct InstallPhotoTabView: View {
         selectedPhotoForDetail = nil
     }
 
-    private func filterChip(_ label: String, count: Int, isSelected: Bool, tint: Color = .sfInk, action: @escaping () -> Void) -> some View {
+    private func filterChip(_ label: String, count: Int, isSelected: Bool, tint: Color = .sfPrimaryFill, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Text(label)

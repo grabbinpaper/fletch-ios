@@ -206,7 +206,7 @@ struct RecordSinkView: View {
                             .keyboardType(.numbersAndPunctuation)
                             .accessibilityIdentifier("cutoutDepth")
                     }
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(SFTextFieldStyle())
                     .disabled(isReadOnly)
                     .onChange(of: widthText) { check.measuredWidth = Inches.parse(widthText) }
                     .onChange(of: depthText) { check.measuredDepth = Inches.parse(depthText) }
